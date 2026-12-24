@@ -20,8 +20,8 @@ function card(p) {
   return `<article class="card"><a href="${purl(p)}" tabindex="-1" aria-hidden="true">${shot(p)}</a>
   <button class="wish ${w ? 'on' : ''}" data-act="wish" data-id="${p.id}" data-k="w${p.id}" aria-pressed="${w}" aria-label="Lưu ${esc(p.name)}">${icon('heart')}</button>
   <div class="card-b"><a class="card-t" href="${purl(p)}">${esc(p.name)}</a>
-  <div class="rate">${rateHtml(r)}</div>${price(p)}
-  <p class="si">${p.real ? 'Giá sỉ: gửi yêu cầu báo giá' : `Sỉ từ <b>${vnd(tierList(p)[2].price)}</b>, MOQ ${p.moq}`}</p>
+  <div class="rate ${r.n ? '' : 'none'}">${rateHtml(r)}</div>${price(p)}
+  <p class="si ${p.real ? 'none' : ''}">${p.real ? 'Giá sỉ: gửi yêu cầu báo giá' : `Sỉ từ <b>${vnd(tierList(p)[2].price)}</b>, MOQ ${p.moq}`}</p>
   <button class="btn line" data-act="quick" data-id="${p.id}" data-k="q${p.id}">${p.opt ? 'Chọn phân loại' : 'Thêm vào giỏ'}</button></div></article>`;
 }
 const row = (t, list, more) => list.length ? `<section class="wrap sec"><div class="sec-h"><h2>${t}</h2>${more ? `<a href="${more}">Xem tất cả</a>` : ''}</div><div class="row">${list.map(card).join('')}</div></section>` : '';
@@ -34,6 +34,17 @@ const TETCOPY = {
   'den-day-phao-hoa': ['Cho cành đào, cành mai', '100 bóng trên 3 m dây đồng mảnh. Quấn vài vòng quanh cành rồi cắm USB, chỉnh bằng remote.', 0],
   'den-ban-khong-day': ['Cho mâm cơm tất niên', 'Đặt giữa bàn mà không vướng dây. Sạc đầy dùng 6-10 giờ, hết Tết để đầu giường.', 1]
 };
+/* Tuyến Trung - Việt: xe chạy theo tay cuộn, đi tới đâu sáng tới đó */
+const TRUCK = '<svg viewBox="0 0 30 66" aria-hidden="true"><rect x="1" y="1" width="28" height="44" rx="3" fill="#d9121f"/><path d="M6 1v44M24 1v44" stroke="#a50a15"/><g transform="translate(7 15) scale(.16)" fill="none" stroke="#fff" stroke-width="11"><path d="M44 14H12v60h30V46H28M94 14H62v60h30V46H78"/></g><rect x="12" y="45" width="6" height="4" fill="#0d0d0e"/><rect x="2" y="48" width="26" height="17" rx="4" fill="#fff" stroke="#0d0d0e" stroke-width="1.500"/><path d="M5 57h20v4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="#0d0d0e"/></svg>';
+const wayHtml = steps => `<div class="route" style="--n:${steps.length}"><div class="road" aria-hidden="true"><i></i><b>${TRUCK}</b></div><ol>${steps.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol></div>`;
+const routeSec = () => `<section class="ship"><div class="wrap sec"><div class="ship-h"><div><h2>Từ xưởng Trung Quốc về tận tay bạn</h2><p>Bạn gửi link 1688, Taobao hoặc chọn hàng trên web. Phần còn lại chúng tôi lo.</p></div><p class="ship-n"><b>12-20 ngày</b> từ khi nhận cọc</p></div>
+  ${wayHtml([['Xưởng Trung Quốc', 'Đặt mua và lấy hàng tận xưởng.'], ['Kho Quảng Châu', 'Đếm số lượng, chụp ảnh, đóng kiện.'], ['Thông quan', 'Khai báo và làm thủ tục nhập khẩu.'], ['Kho Việt Nam', `Cước ${vnd(CONFIG.freightPerKg)}/kg, tính riêng từng khoản.`], ['Giao tận nơi', 'Bạn kiểm hàng rồi thanh toán phần còn lại.']])}
+  <a class="btn" href="${link('nhap-hang')}">Tính chi phí nhập hàng</a></div></section>`;
+
+/* Hàng cao cấp: món nào vào giữa màn hình thì sáng đèn */
+const PREMIUM = [['khuech-tan-cuc-quang', 0, 'Cực quang trong phòng khách', 'Khói hình sứa, đèn đổi màu, có hộp quà'], ['den-ban-khong-day', 2, 'Thân nhôm, ánh sáng vô cấp', 'Pin 2.000mAh, dùng 6-10 giờ'], ['den-nen-tv', 0, 'Cả phòng thành rạp phim', 'Cảm biến đổi màu theo hình trên TV'], ['qua-cau-pha-le', 0, 'Thiên hà trong khối pha lê', 'Khắc 3D bên trong, đế phát sáng']];
+const premiumSec = () => `<section class="pre"><div class="wrap sec"><h2>Tuyển chọn cao cấp từ Trung Quốc</h2><p>Bốn món đẹp nhất trong đợt chọn hàng này, hợp để tặng và để trưng.</p><div class="pre-r">${PREMIUM.map(([id, i, t, d]) => { const p = byId(id); return `<a class="pre-i" href="${purl(p)}"><img src="${p.imgs[i]}" width="640" height="640" alt="${esc(p.name)}" loading="lazy"><span><strong>${t}</strong><small>${d}</small><b>${vnd(p.price)}</b></span></a>`; }).join('')}</div></div></section>`;
+
 let tetLit = false;
 function tetSec() {
   const s = tetSet();
@@ -54,11 +65,10 @@ PAGES[''] = () => {
     <div class="slide s3"><div class="wrap"><div><h2>Nhà gọn hơn nhờ vài món thông minh.</h2><p>Robot dọn nhà, camera, ổ cắm và công tắc điều khiển từ điện thoại.</p><a class="btn" href="${link('tim', { cat: 'gia-dung' })}">Xem đồ cho gia đình</a></div><div class="hero-art">${art('robot', COLORS['Đen'])}</div></div></div>
   </div><button class="nav-b l" data-act="slide" data-d="-1" aria-label="Slide trước">${icon('left')}</button><button class="nav-b r" data-act="slide" data-d="1" aria-label="Slide sau">${icon('right')}</button></section>
   ${tetOn() ? tetSec() : ''}
+  ${premiumSec()}${routeSec()}
   <div class="wrap tiles">${tile('phu-kien', [['may-in-mini', 'Máy in mini'], ['bo-ve-sinh-20in1', 'Bộ vệ sinh'], ['gia-do-hut-chan-khong', 'Giá đỡ'], ['kep-day-nam-cham', 'Kẹp dây']])}${tile('den-led', [['den-nen-tv', 'Đèn nền TV'], ['den-ban-khong-day', 'Đèn bàn'], ['den-thien-ha', 'Đèn thiên hà'], ['den-day-phao-hoa', 'Dây đèn']])}${tile('gia-dung', [['khuech-tan-sua', 'Khói hình sứa'], ['khuech-tan-mua', 'Mưa rơi'], ['hut-bui-robot-mini', 'Hút bụi mini'], ['may-cat-long-xu', 'Cắt lông xù']])}</div>
   ${row('Sản phẩm nổi bật', ['den-nen-tv', 'den-ban-khong-day', 'khuech-tan-sua', 'den-day-phao-hoa', 'gia-do-hut-chan-khong', 'bo-ve-sinh-20in1', 'den-thien-ha', 'may-in-mini', 'den-chieu-sao-12-canh', 'den-nen-man-hinh'].map(byId), link('tim'))}
   <section class="band"><div class="wrap sec"><div class="sec-h"><h2>Đèn LED trang trí</h2><a href="${link('tim', { cat: 'den-led' })}">Xem tất cả</a></div><div class="row">${cat('den-led').map(card).join('')}</div></div></section>
-  <section class="wrap sec import-s"><div><h2>Cần số lượng lớn?</h2><p>Bạn đặt cọc ${CONFIG.depositRate * 100}%, chúng tôi mua tại xưởng, gom hàng ở Quảng Châu, làm thủ tục và giao về tận kho của bạn.</p><a class="btn" href="${link('nhap-hang')}">Xem quy trình nhập hàng</a></div>
-  <table class="tb"><caption>Ví dụ: ${esc(byId('cap-c-100w').name)}</caption><thead><tr><th>Số lượng</th><th>Giá mỗi cái</th></tr></thead><tbody><tr><td>Mua lẻ</td><td>${vnd(byId('cap-c-100w').price)}</td></tr>${tierList(byId('cap-c-100w')).map(t => `<tr><td>Từ ${t.from.toLocaleString('vi-VN')}</td><td><b>${vnd(t.price)}</b></td></tr>`).join('')}</tbody></table></section>
   ${row('Công nghệ cho gia đình', cat('gia-dung'), link('tim', { cat: 'gia-dung' }))}${row('Phụ kiện công nghệ', cat('phu-kien'), link('tim', { cat: 'phu-kien' }))}${row('Giảm nhiều nhất', deals, link('tim', { sort: 'off' }))}${row('Bạn vừa xem', seen)}`;
 };
 
@@ -130,7 +140,7 @@ PAGES.sp = ([id]) => {
 PAGES['yeu-thich'] = () => { const l = S.wish.map(byId).filter(Boolean); return l.length ? `<div class="wrap">${crumbs([['Yêu thích']])}<h1>Sản phẩm yêu thích</h1><div class="grid g5">${l.map(card).join('')}</div></div>` : empty('Chưa có sản phẩm yêu thích', 'Bấm hình trái tim trên sản phẩm để lưu lại.', '#/tim', 'Xem sản phẩm'); };
 
 PAGES['nhap-hang'] = () => `<section class="page-h"><div class="wrap"><h1>Nhập hàng tận gốc từ Trung Quốc</h1><p>Từ xưởng đến kho của bạn, mỗi chặng đều có mốc theo dõi và mỗi khoản phí đều tách riêng.</p></div></section><div class="wrap">
-  <h2>Quy trình 6 bước</h2><ol class="steps6">${[['Gửi yêu cầu', 'Chọn hàng trên web hoặc gửi link 1688, Taobao, Tmall.'], ['Nhận báo giá', 'Báo giá gồm tiền hàng, phí mua hộ, cước và thuế dự kiến.'], [`Đặt cọc ${CONFIG.depositRate * 100}%`, 'Chốt mẫu, màu, số lượng rồi đặt cọc để mua hàng.'], ['Mua và kiểm hàng', 'Hàng về kho Quảng Châu, đếm số lượng và chụp ảnh ngoại quan.'], ['Vận chuyển, thông quan', 'Đóng kiện, khai báo và đưa hàng về kho Việt Nam.'], ['Giao và tất toán', 'Bạn kiểm hàng, thanh toán phần còn lại và nhận chứng từ.']].map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol>
+  <h2>Quy trình 6 bước</h2>${wayHtml([['Gửi yêu cầu', 'Chọn hàng trên web hoặc gửi link 1688, Taobao, Tmall.'], ['Nhận báo giá', 'Báo giá gồm tiền hàng, phí mua hộ, cước và thuế dự kiến.'], [`Đặt cọc ${CONFIG.depositRate * 100}%`, 'Chốt mẫu, màu, số lượng rồi đặt cọc để mua hàng.'], ['Mua và kiểm hàng', 'Hàng về kho Quảng Châu, đếm số lượng và chụp ảnh ngoại quan.'], ['Vận chuyển, thông quan', 'Đóng kiện, khai báo và đưa hàng về kho Việt Nam.'], ['Giao và tất toán', 'Bạn kiểm hàng, thanh toán phần còn lại và nhận chứng từ.']])}
   <div class="two"><section class="box"><h2>Tính thử chi phí</h2><form class="form" data-form="calc" data-live="calc"><div class="f2"><label>Giá mỗi cái (tệ)<input name="cny" type="number" min="0" step="0.1" value="25"></label><label>Số lượng<input name="qty" type="number" min="1" value="100"></label><label>Cân nặng mỗi cái (kg)<input name="kg" type="number" min="0" step="0.01" value="0.3"></label><label>Ship nội địa TQ (tệ)<input name="ship" type="number" min="0" value="80"></label></div></form><div id="calc" aria-live="polite">${calcHtml(25, 100, .3, 80)}</div></section>
   <section class="box"><h2>Yêu cầu báo giá</h2><form class="form" data-form="quote"><label>Link sản phẩm hoặc mô tả hàng cần tìm<textarea name="item" required rows="3" maxlength="1000" placeholder="https://detail.1688.com/..."></textarea></label><div class="f2"><label>Số lượng<input name="qty" type="number" min="1" required value="100"></label><label>Giá mong muốn (không bắt buộc)<input name="target" type="number" min="0"></label><label>Họ tên<input name="name" required maxlength="60" autocomplete="name" value="${esc(S.addr?.name)}"></label><label>Số điện thoại<input name="phone" type="tel" required pattern="0[0-9]{9}" title="10 số, bắt đầu bằng 0" autocomplete="tel" value="${esc(S.addr?.phone)}"></label></div><label>Ghi chú (không bắt buộc)<textarea name="note" rows="2" maxlength="500"></textarea></label><button class="btn">Gửi yêu cầu</button></form></section></div>
   ${S.quotes.length ? `<section><h2>Yêu cầu của bạn</h2><table class="tb"><thead><tr><th>Mã</th><th>Hàng cần tìm</th><th>Số lượng</th><th>Trạng thái</th></tr></thead><tbody>${S.quotes.map(x => `<tr><td>${x.code}</td><td class="brk">${esc(x.item)}</td><td>${esc(x.qty)}</td><td>Chờ báo giá</td></tr>`).join('')}</tbody></table></section>` : ''}

@@ -8,7 +8,7 @@ function header() {
   const { name, q } = route(), cat = name === 'tim' ? q.get('cat') : '';
   const slim = name === 'thanh-toan';
   $('#header').className = slim ? 'slim' : '';
-  $('#header').innerHTML = `${!slim && tetOn() ? `<p class="tet-s"><b>Còn ${tetDays()} ngày tới ${TET.name}.</b> ${tetBy() ? tetBy() + '.' : ''}</p>` : ''}<div class="bar"><div class="top wrap"><a class="logo" href="#/" aria-label="GIGI SHANG, trang chủ">${logoFull('#fff')}</a>
+  $('#header').innerHTML = `${!slim && tetOn() ? `<p class="tet-s"><b>Còn ${tetDays()} ngày tới ${TET.name}.</b> ${tetBy() ? tetBy().replace(' để nhận trước Tết', '<span class="hide-s"> để nhận trước Tết</span>') + '.' : ''}</p>` : ''}<div class="bar"><div class="top wrap"><a class="logo" href="#/" aria-label="GIGI SHANG, trang chủ">${logoFull('#fff')}</a>
   ${slim ? '<span class="grow"></span><a href="#/gio-hang">Quay lại giỏ hàng</a>' : `<button class="hb loc" data-act="addr">${icon('pin')}<span><small>Giao đến</small><b>${S.addr ? esc(S.addr.city) : 'Chọn địa chỉ'}</b></span></button>
   <form class="search" data-form="search" role="search"><select name="cat" aria-label="Ngành hàng"><option value="">Tất cả</option>${Object.entries(CATS).map(([k, c]) => `<option value="${k}" ${cat === k ? 'selected' : ''}>${c.name}</option>`).join('')}</select><input name="q" type="search" autocomplete="off" placeholder="Tìm sản phẩm" aria-label="Tìm sản phẩm" value="${name === 'tim' ? esc(q.get('q')) : ''}" role="combobox" aria-expanded="false" aria-controls="sug"><button aria-label="Tìm">${icon('search')}</button><ul id="sug" role="listbox" hidden></ul></form>
   <a class="hb hide-s" href="#/yeu-thich"><span><small>Danh sách</small><b>Yêu thích</b></span></a><a class="hb hide-s" href="#/don-hang"><span><small>Theo dõi</small><b>Đơn hàng</b></span></a><a class="hb cart" href="#/gio-hang" aria-label="Giỏ hàng, ${cartN()} loại sản phẩm">${icon('cart')}<i>${cartN()}</i><b class="hide-s">Giỏ hàng</b></a>`}</div></div>
@@ -36,7 +36,7 @@ function render() {
   const h = $('#main h1'), seo = name === 'sp' && byId(args[0])?.seo; document.title = (seo ? seo[0] + ' | ' : name && h ? h.textContent + ' | ' : '') + 'GIGI SHANG';
   if (moved) { const sameList = name === 'tim' && lastHash?.startsWith('#/tim') && key; lastHash = location.hash; if (!sameList) { clearTimeout(scrollT); scrollTo(0, history.state?.y || 0); if (!key) $('#main').focus({ preventScroll: true }); } }
   else document.querySelectorAll('.row,.slides').forEach((e, i) => { e.scrollLeft = rowPos[i] || 0; });
-  lightUp(); plainForms(); buyBar();
+  lightUp(); plainForms(); buyBar(); premium(); drive();
   if (key) document.querySelector(`[data-k="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
 }
 function openDlg(html, cls = '') { const d = $('#dlg'); d.className = cls; d.innerHTML = `<button class="x" data-act="close" aria-label="Đóng">${icon('close')}</button>${html}`; plainForms(); d.showModal(); }
@@ -96,6 +96,41 @@ function lightUp() {
 }
 setTimeout(() => document.documentElement.classList.add('ran'), 5000); // vẽ lại trang thì không chạy lại màn bật đèn
 
+/* Xe tải chạy theo vị trí cuộn */
+const phone = matchMedia('(max-width: 860px)');
+let driving = 0;
+function drive() {
+  driving = 0; const r = $('.route'); if (!r) return;
+  const b = r.getBoundingClientRect(), v = innerHeight, li = [...r.querySelectorAll('li')];
+  const p = still.matches ? 1 : Math.min(1, Math.max(0, phone.matches ? (v * .6 - b.top) / b.height : (v * .85 - b.top) / (v * .5)));
+  r.style.setProperty('--p', p.toFixed(4));
+  li.forEach(e => e.classList.toggle('on', p > 0 && p >= (phone.matches ? e.offsetTop / b.height : e.offsetLeft / b.width) - .01));
+}
+const askDrive = () => { driving ||= requestAnimationFrame(drive); };
+addEventListener('scroll', askDrive, { passive: true }); addEventListener('resize', askDrive);
+
+function premium() {
+  const l = document.querySelectorAll('.pre-i'); if (!l.length) return;
+  if (still.matches || !('IntersectionObserver' in window)) return l.forEach(e => e.classList.add('act'));
+  const io = new IntersectionObserver(es => es.forEach(e => { const on = e.intersectionRatio > .74; if (on || phone.matches) e.target.classList.toggle('act', on); }), { threshold: [.5, .75, .9] });
+  l.forEach(e => io.observe(e));
+}
+
+/* Hiệu ứng nút riêng cho điện thoại: gợn sáng chỗ ngón tay, nút đổi thành dấu tích, rung nhẹ */
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.btn'); if (!b || !phone.matches || still.matches || e.pointerType === 'mouse') return;
+  const r = b.getBoundingClientRect(), s = document.createElement('span'), d = Math.max(r.width, r.height) * 2;
+  s.className = 'rip'; Object.assign(s.style, { width: d + 'px', height: d + 'px', left: e.clientX - r.left - d / 2 + 'px', top: e.clientY - r.top - d / 2 + 'px' });
+  b.append(s); setTimeout(() => s.remove(), 600);
+});
+function doneBtn(old) {
+  if (!phone.matches) return;
+  if (!still.matches) navigator.vibrate?.(12);
+  const b = old.dataset.k ? document.querySelector(`[data-k="${CSS.escape(old.dataset.k)}"]`) : $(old.closest('.mbar') ? '.mbar .btn' : `.buy [data-act="${old.dataset.act}"]`); if (!b) return;
+  const html = b.innerHTML; b.style.minWidth = b.offsetWidth + 'px'; b.classList.add('done'); b.innerHTML = icon('check') + '<span>Đã thêm</span>';
+  setTimeout(() => { b.classList.remove('done'); b.innerHTML = html; b.style.minWidth = ''; }, 1400);
+}
+
 let undoCart = null;
 const ACT = {
   skip: () => { $('#main').focus(); $('#main').scrollIntoView(); },
@@ -103,15 +138,15 @@ const ACT = {
   slide: b => { const s = $('#slides'), n = s.children.length, i = Math.round(s.scrollLeft / s.clientWidth); s.scrollTo({ left: ((i + +b.dataset.d + n) % n) * s.clientWidth, behavior: 'smooth' }); },
   menu: () => openDlg(`<h2>Danh mục</h2>${Object.entries(CATS).map(([k, c]) => `<h3><a href="${link('tim', { cat: k })}">${c.name}</a></h3>${c.subs.map(s => `<a href="${link('tim', { cat: k, sub: s })}">${s}</a>`).join('')}`).join('')}<h3>Dịch vụ</h3><a href="#/nhap-hang">Nhập hàng tận gốc</a><a href="#/yeu-thich">Yêu thích</a><a href="#/don-hang">Đơn hàng</a><a href="#/gioi-thieu">Giới thiệu</a>`, 'drawer'),
   addr: () => openDlg(`<h2>Địa chỉ giao hàng</h2><form class="form" data-form="addr">${addrFields()}<button class="btn">Lưu địa chỉ</button></form>`),
-  wish: b => { const id = b.dataset.id, on = S.wish.includes(id); S.wish = on ? S.wish.filter(x => x !== id) : [id, ...S.wish]; save(); render(); toast(on ? 'Đã bỏ khỏi yêu thích' : 'Đã lưu. <a href="#/yeu-thich">Xem danh sách</a>'); },
-  quick: b => { const p = byId(b.dataset.id); if (p.opt) { location.hash = link('sp/' + p.id); return; } const f = photoOf(b), n = addCart({ id: p.id, c: p.colors[0], o: '', mode: 'le', qty: 1 }); render(); added(n); if (n) fly(f); },
-  tetset: b => { const f = photoOf(b), n = TET.main.reduce((a, id) => a + addCart({ id, c: byId(id).colors[0], o: '', mode: 'le', qty: 1 }), 0); if (n) { S.coupon = tetSet().code; save(); } render(); added(n); if (n) fly(f); },
+  wish: b => { const id = b.dataset.id, on = S.wish.includes(id); S.wish = on ? S.wish.filter(x => x !== id) : [id, ...S.wish]; save(); render(); if (!on) document.querySelector(`[data-k="${CSS.escape(b.dataset.k)}"]`)?.classList.add('pop'); toast(on ? 'Đã bỏ khỏi yêu thích' : 'Đã lưu. <a href="#/yeu-thich">Xem danh sách</a>'); },
+  quick: b => { const p = byId(b.dataset.id); if (p.opt) { location.hash = link('sp/' + p.id); return; } const f = photoOf(b), n = addCart({ id: p.id, c: p.colors[0], o: '', mode: 'le', qty: 1 }); render(); added(n); if (n) { fly(f); doneBtn(b); } },
+  tetset: b => { const f = photoOf(b), n = TET.main.reduce((a, id) => a + addCart({ id, c: byId(id).colors[0], o: '', mode: 'le', qty: 1 }), 0); if (n) { S.coupon = tetSet().code; save(); } render(); added(n); if (n) { fly(f); doneBtn(b); } },
   view: b => { sel.view = +b.dataset.i; render(); }, color: b => { sel.c = b.dataset.v; render(); }, opt: b => { sel.o = b.dataset.v; render(); },
   mode: b => { if (sel.mode === b.dataset.v) return; sel.mode = b.dataset.v; sel.qty = sel.mode === 'si' ? byId(sel.id).moq : 1; render(); },
   pq: b => { setSelQty(sel.qty + +b.dataset.d * (sel.mode === 'si' ? 10 : 1)); render(); },
-  add: b => { const f = photoOf(b), n = addCart(cur()); render(); added(n); if (n) fly(f); },
+  add: b => { const f = photoOf(b), n = addCart(cur()); render(); added(n); if (n) { fly(f); doneBtn(b); } },
   buynow: () => { S.buy = cur(); save(); location.hash = link('thanh-toan/1'); },
-  combo: b => { const f = photoOf(b), m = byId(b.dataset.id); const n = addCart({ ...cur(), mode: 'le', qty: 1 }) + addCart({ id: m.id, c: m.colors[0], o: '', mode: 'le', qty: 1 }); render(); added(n); if (n) fly(f); },
+  combo: b => { const f = photoOf(b), m = byId(b.dataset.id); const n = addCart({ ...cur(), mode: 'le', qty: 1 }) + addCart({ id: m.id, c: m.colors[0], o: '', mode: 'le', qty: 1 }); render(); added(n); if (n) { fly(f); doneBtn(b); } },
   jump: b => document.getElementById(b.dataset.to).scrollIntoView({ behavior: 'smooth' }),
   cq: b => { const l = lineOf(b); l.qty = clampQty(l, l.qty + +b.dataset.d * (l.mode === 'si' ? 10 : 1)) || l.qty; save(); render(); },
   del: b => { const l = lineOf(b); undoCart = S.cart; S.cart = S.cart.filter(x => x !== l); save(); render(); toast('Đã xóa khỏi giỏ hàng. <button class="lk" data-act="undo">Hoàn tác</button>'); },
