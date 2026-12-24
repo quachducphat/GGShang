@@ -1,0 +1,10 @@
+.git
+.gitignore
+.assetsignore
+.claude
+.wrangler
+node_modules
+tools
+tai-lieu
+assets/logo-in-an
+wrangler.jsonc

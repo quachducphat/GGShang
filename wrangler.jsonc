@@ -1,0 +1,7 @@
+{
+  // Cấu hình cho Cloudflare Workers, tên phải trùng với dự án trên Cloudflare
+  "name": "ggshang",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": ".", "not_found_handling": "404-page" },
+  "observability": { "enabled": true }
+}

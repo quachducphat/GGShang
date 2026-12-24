@@ -4,3 +4,5 @@ tai-lieu/
 assets/logo-in-an/
 # Công cụ hỗ trợ trên máy
 .claude/
+# Tệp tạm của Cloudflare
+.wrangler/
