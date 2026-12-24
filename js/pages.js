@@ -1,5 +1,7 @@
 let fOpen = false;
-const purl = p => p.real ? 'san-pham/' + p.id + '.html' : '#/sp/' + p.id;
+/* Trên mạng, Cloudflare dùng đường dẫn không đuôi; mở file trên máy thì cần .html */
+const EXT = typeof location !== 'undefined' && location.protocol === 'file:' ? '.html' : '';
+const purl = p => p.real ? 'san-pham/' + p.id + EXT : '#/sp/' + p.id;
 const link = (path, q) => '#/' + path + (q ? '?' + new URLSearchParams(q) : '');
 const I = {
   search: '<path d="M10.5 3a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15zM16 16l5 5"/>', cart: '<path d="M2 3h3l3 12h11l2-8H6.5"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>',

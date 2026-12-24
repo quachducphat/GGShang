@@ -1,7 +1,7 @@
 /* Thông tin công ty và các mức phí. Sửa ở đây là toàn bộ website đổi theo. */
 const CONFIG = {
   brand: 'GIGI SHANG',
-  site: '', // tên miền, ví dụ 'https://tenmien.vn'. Điền xong chạy: node tools/tao-trang-seo.js
+  site: 'https://ggshang.com', // tên miền. Đổi xong chạy: node tools/tao-trang-seo.js
   // Chỗ trong ngoặc vuông là chỗ trống, thay bằng thông tin thật trước khi mở bán.
   company: 'CÔNG TY TNHH SMFOX',
   taxId: '0110391564',

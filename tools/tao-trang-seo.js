@@ -4,11 +4,11 @@ const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(r
 const files = ['config', 'data', 'data-that', 'art', 'store', 'pages'];
 const ctx = vm.createContext({ localStorage: { getItem: () => null, setItem() {} }, innerWidth: 1200, URLSearchParams });
 vm.runInContext(files.map(f => read('js/' + f + '.js')).join('\n') + '\nthis.X = { CONFIG, CATS, PRODUCTS, PAGES, esc };', ctx);
-const { CONFIG, CATS, PRODUCTS, PAGES, esc } = ctx.X, site = CONFIG.site.replace(/\/$/, ''), base = read('index.html');
+const { CONFIG, CATS, PRODUCTS, PAGES, esc } = ctx.X, site = CONFIG.site.replace(/\/$/, ''), base = read('index.html').replace(/<link rel="canonical"[^>]*>\n/, '');
 const out = path.join(root, 'san-pham'); fs.mkdirSync(out, { recursive: true });
 const real = PRODUCTS.filter(p => p.real);
 for (const p of real) {
-  const url = site + '/san-pham/' + p.id + '.html', [title, desc] = p.seo, img = site ? p.imgs.map(i => site + '/' + i) : p.imgs.map(i => '../' + i);
+  const url = site + '/san-pham/' + p.id, [title, desc] = p.seo, img = site ? p.imgs.map(i => site + '/' + i) : p.imgs.map(i => '../' + i);
   const ld = [{ '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: desc, image: img, sku: 'GS-' + p.id.toUpperCase(), category: CATS[p.cat].name,
     additionalProperty: Object.entries(p.specs).map(([name, value]) => ({ '@type': 'PropertyValue', name, value })),
     offers: { '@type': 'Offer', price: p.price, priceCurrency: 'VND', availability: 'https://schema.org/' + (p.stock > 0 ? 'InStock' : 'OutOfStock'), ...(site && { url }) } }];
@@ -21,7 +21,8 @@ for (const p of real) {
   fs.writeFileSync(path.join(out, p.id + '.html'), html);
 }
 if (site) {
-  fs.writeFileSync(path.join(root, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ['/', ...real.map(p => '/san-pham/' + p.id + '.html')].map(u => '<url><loc>' + site + u + '</loc></url>').join('\n') + '\n</urlset>\n');
+  fs.writeFileSync(path.join(root, '404.html'), base.replace(/<meta property="og:[^>]*>\n/g, '').replace(/<title>.*?<\/title>/, '<base href="/">\n<title>Không tìm thấy trang | GIGI SHANG</title>\n<meta name="robots" content="noindex">').replace('<script src="js/config.js">', "<script>window.START = '#/404';</script>\n<script src=\"js/config.js\">"));
+  fs.writeFileSync(path.join(root, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ['/', ...real.map(p => '/san-pham/' + p.id)].map(u => '<url><loc>' + site + u + '</loc></url>').join('\n') + '\n</urlset>\n');
   fs.writeFileSync(path.join(root, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + site + '/sitemap.xml\n');
 }
 console.log('Đã tạo ' + real.length + ' trang sản phẩm' + (site ? ', sitemap.xml và robots.txt.' : '. Chưa có tên miền nên chưa tạo sitemap.'));
