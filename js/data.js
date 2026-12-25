@@ -3,7 +3,7 @@ const CATS = {
   'den-led': { name: 'Đèn LED trang trí', short: 'LED dây, neon, đèn không khí', art: 'neon', subs: ['LED dây', 'Đèn decor', 'Đèn thông minh'] },
   'gia-dung': { name: 'Công nghệ cho gia đình', short: 'An ninh, tiện ích, nhà thông minh', art: 'robot', subs: ['An ninh', 'Nhà thông minh', 'Tiện ích'] }
 };
-const COLORS = { 'Đen': '#26262a', 'Trắng': '#e9e9ec', 'Đỏ': '#d9121f', 'Xám': '#8b8d94', 'Đồng': '#b08a4a', 'Vàng ấm': '#ffb65c', 'Hồng': '#ff5d9e', 'Xanh': '#4aa3ff', 'Đa màu': '#a565ff' };
+const COLORS = { 'Đen': '#26262a', 'Trắng': '#e9e9ec', 'Đỏ': '#d9121f', 'Xám': '#8b8d94', 'Đồng': '#b08a4a', 'Vàng ấm': '#ffb65c', 'Hồng': '#ff5d9e', 'Xanh': '#4aa3ff', 'Hồng phấn': '#f0bccb', 'Xanh bạc hà': '#93a99c', 'Tím khói': '#a79cc4', 'Đa màu': '#a565ff' };
 
 /* Toàn bộ là dữ liệu mẫu: giá, tồn kho, thông số và điểm đánh giá cần thay bằng số liệu thật. */
 const PRODUCTS = [

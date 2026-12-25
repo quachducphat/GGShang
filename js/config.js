@@ -16,14 +16,20 @@ const CONFIG = {
     main: ['den-day-phao-hoa', 'den-ban-khong-day']
   },
   // Phí mẫu
-  freeShipFrom: 500000, shipStandard: 25000, shipFast: 45000,
+  freeShipFrom: 500000, shipStandard: 25000, shipFast: 45000, days: '2-4', daysFast: '1-2',
   freightPerKg: 28000,      // cước Quảng Châu - Việt Nam, đồng/kg
   cnyRate: 3650,            // tỷ giá mẫu, đồng/tệ
   serviceFee: 0.03,         // phí mua hộ
   depositRate: 0.5,         // đặt cọc hàng nhập
   tiers: [[1, 0.72], [5, 0.65], [20, 0.58]], // [bội số của MOQ, hệ số giá so với giá lẻ]
   coupons: {
-    GIGI10: { label: 'Giảm 10% hàng lẻ, tối đa 100.000đ', off: g => Math.min(g * 0.1, 100000) },
-    LED50: { label: 'Giảm 50.000đ cho hàng lẻ từ 400.000đ', min: 400000, off: () => 50000 }
+    GIGI10: { label: 'Giảm 10% hàng lẻ, tối đa 100.000đ', en: '10% off retail items, up to 100.000đ', off: g => Math.min(g * 0.1, 100000) },
+    LED50: { label: 'Giảm 50.000đ cho hàng lẻ từ 400.000đ', en: '50.000đ off retail items from 400.000đ', min: 400000, off: () => 50000 }
+  },
+  // Thị trường Úc. Đè lên các mục cùng tên ở trên khi khách xem bản Úc. TẤT CẢ là số tạm, chốt lại với đơn vị vận chuyển trước khi bán.
+  au: {
+    freeShipFrom: 99, shipStandard: 9.95, shipFast: 19.95, // đô la Úc
+    days: '8-15', daysFast: '5-9',                         // ngày làm việc
+    coupons: { GIGI10: { label: 'Giảm 10%, tối đa A$15', en: '10% off, up to A$15', off: g => Math.min(g * 0.1, 15) } }
   }
 };

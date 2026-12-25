@@ -5,20 +5,22 @@ function route() { const [path, qs] = (location.hash || window.START || '').repl
 const cartN = () => S.cart.filter(l => !l.later).length;
 
 function header() {
-  const { name, q } = route(), cat = name === 'tim' ? q.get('cat') : '';
+  const { name, q } = route();
   const slim = name === 'thanh-toan';
   $('#header').className = slim ? 'slim' : '';
-  $('#header').innerHTML = `${!slim && tetOn() ? `<p class="tet-s"><b>Còn ${tetDays()} ngày tới ${TET.name}.</b> ${tetBy() ? tetBy().replace(' để nhận trước Tết', '<span class="hide-s"> để nhận trước Tết</span>') + '.' : ''}</p>` : ''}<div class="bar"><div class="top wrap"><a class="logo" href="#/" aria-label="GIGI SHANG, trang chủ">${logoFull('#fff')}</a>
-  ${slim ? '<span class="grow"></span><a href="#/gio-hang">Quay lại giỏ hàng</a>' : `<button class="hb loc" data-act="addr">${icon('pin')}<span><small>Giao đến</small><b>${S.addr ? esc(S.addr.city) : 'Chọn địa chỉ'}</b></span></button>
-  <form class="search" data-form="search" role="search"><select name="cat" aria-label="Ngành hàng"><option value="">Tất cả</option>${Object.entries(CATS).map(([k, c]) => `<option value="${k}" ${cat === k ? 'selected' : ''}>${c.name}</option>`).join('')}</select><input name="q" type="search" autocomplete="off" placeholder="Tìm sản phẩm" aria-label="Tìm sản phẩm" value="${name === 'tim' ? esc(q.get('q')) : ''}" role="combobox" aria-expanded="false" aria-controls="sug"><button aria-label="Tìm">${icon('search')}</button><ul id="sug" role="listbox" hidden></ul></form>
-  <a class="hb hide-s" href="#/yeu-thich"><span><small>Danh sách</small><b>Yêu thích</b></span></a><a class="hb hide-s" href="#/don-hang"><span><small>Theo dõi</small><b>Đơn hàng</b></span></a><a class="hb cart" href="#/gio-hang" aria-label="Giỏ hàng, ${cartN()} loại sản phẩm">${icon('cart')}<i>${cartN()}</i><b class="hide-s">Giỏ hàng</b></a>`}</div></div>
-  ${slim ? '' : `<nav class="sub" aria-label="Danh mục"><div class="wrap"><button data-act="menu">${icon('menu')}Danh mục</button>${Object.entries(CATS).map(([k, c]) => `<a href="${link('tim', { cat: k })}" ${cat === k ? 'aria-current="page"' : ''}>${c.name}</a>`).join('')}<a class="hot" href="#/nhap-hang" ${name === 'nhap-hang' ? 'aria-current="page"' : ''}>Nhập hàng tận gốc</a><a href="#/gioi-thieu" ${name === 'gioi-thieu' ? 'aria-current="page"' : ''}>Giới thiệu</a><a class="show-s" href="#/don-hang" ${name === 'don-hang' ? 'aria-current="page"' : ''}>Đơn hàng</a></div></nav>`}`;
+  const here = on => on ? ' aria-current="page"' : '', n = cartN(), w = S.wish.length;
+  const tool = (href, ic, label, on, k = '') => `<a class="ib" href="${href}" aria-label="${label}${k ? `, ${k}` : ''}" data-tip="${label}"${here(on)}>${icon(ic)}${k ? `<i>${k}</i>` : ''}</a>`;
+  const city = S.addr ? esc(S.addr.city) : '', to = city ? L('Giao đến ', 'Deliver to ') + city : L('Chọn địa chỉ giao hàng', 'Set delivery address');
+  $('#header').innerHTML = `${!slim && tetOn() ? `<p class="tet-s"><b>${L(`Còn ${tetDays()} ngày tới ${TET.name}.`, `${tetDays()} days to ${TET.name}.`)}</b> ${tetBy() ? tetBy().replace(/ (để nhận|to receive).*/, '<span class="hide-s">$&</span>') + '.' : ''}</p>` : ''}<div class="bar"><div class="top wrap"><a class="logo" href="#/" aria-label="GIGI SHANG, ${L('trang chủ', 'home')}">${logoFull('#fff')}</a>
+  ${slim ? `<span class="grow"></span><a href="#/gio-hang">${L('Quay lại giỏ hàng', 'Back to cart')}</a>` : `<nav class="nav" aria-label="${L('Danh mục', 'Menu')}"><button class="nav-m" data-act="menu" data-k="menu" aria-label="${L('Danh mục sản phẩm', 'All categories')}">${icon('menu')}<span>${L('Danh mục', 'Menu')}</span></button>${KEYS.map(([id, t]) => `<a href="${purl(byId(id))}"${here(name === 'sp' && route().args[0] === id)}>${t}</a>`).join('')}${AU ? '' : `<a class="w2" href="#/nhap-hang"${here(name === 'nhap-hang')}>${L('Nhập hàng tận gốc', 'Import from China')}</a>`}<a class="w2" href="#/gioi-thieu"${here(name === 'gioi-thieu')}>${L('Giới thiệu', 'About')}</a></nav>
+  <form class="search" id="find" data-form="search" role="search"><input name="q" type="search" autocomplete="off" placeholder="${L('Tìm sản phẩm', 'Search products')}" aria-label="${L('Tìm sản phẩm', 'Search products')}" value="${name === 'tim' ? esc(q.get('q')) : ''}" role="combobox" aria-expanded="false" aria-controls="sug"><button aria-label="${L('Tìm', 'Search')}">${icon('search')}</button><ul id="sug" role="listbox" hidden></ul></form>
+  <div class="tools"><button class="ib find" data-act="find" aria-label="${L('Mở ô tìm kiếm', 'Open search')}" aria-expanded="false" aria-controls="find">${icon('search')}</button><button class="mk" data-act="market" data-k="mk" data-tip="${L('Tiếng Việt', 'English')}, ${AU ? 'AUD' : 'VND'}" aria-label="${L('Đổi quốc gia, tiền tệ và ngôn ngữ. Đang chọn: ', 'Change country, currency and language. Now: ')}${AU ? 'Australia, AUD' : 'Việt Nam, VND'}, ${L('Tiếng Việt', 'English')}"><b>${LG.toUpperCase()}</b><span>${AU ? 'A$' : '₫'}</span></button><button class="ib m-hide${city ? ' set' : ''}" data-act="addr" data-k="addr" data-tip="${to}" aria-label="${to}">${icon('pin')}</button>${tool('#/yeu-thich', 'heart', L('Yêu thích', 'Wishlist'), name === 'yeu-thich', w).replace('"ib"', '"ib m-hide"')}${tool('#/don-hang', 'box', L('Theo dõi đơn hàng', 'Track orders'), name === 'don-hang').replace('"ib"', '"ib m-hide"')}<a class="ib cart" href="#/gio-hang" data-tip="${L('Giỏ hàng', 'Cart')}" aria-label="${L('Giỏ hàng', 'Cart')}, ${n} ${L('loại sản phẩm', 'items')}"${here(name === 'gio-hang')}>${icon('cart')}<i>${n}</i></a></div>`}</div></div>`;
 }
 function footer() {
   const col = (t, l) => `<div><h2>${t}</h2>${l.map(([a, b]) => `<a href="${b}">${a}</a>`).join('')}</div>`;
-  $('#footer').innerHTML = `<button class="totop" data-act="top">Về đầu trang</button><div class="wrap fcols"><div class="flogo">${logoFull('#fff')}<p>Phụ kiện công nghệ, đèn LED và đồ thông minh cho gia đình. Bán lẻ và nhập sỉ tận gốc.</p></div>
-  ${col('Mua sắm', Object.entries(CATS).map(([k, c]) => [c.name, link('tim', { cat: k })]))}${col('Hỗ trợ', [['Theo dõi đơn hàng', '#/don-hang'], ...Object.entries(POLICY).map(([k, v]) => [v[0], link('chinh-sach/' + k)])])}${col('GIGI SHANG', [['Giới thiệu', '#/gioi-thieu'], ['Nhập hàng tận gốc', '#/nhap-hang']])}</div>
-  <div class="wrap legal"><p>${esc(CONFIG.company)}. MST ${esc(CONFIG.taxId)}. ${esc(CONFIG.address)}. ${esc(CONFIG.hotline)}, ${esc(CONFIG.email)}</p><p>Bản demo: sản phẩm, giá và đánh giá là dữ liệu mẫu.</p></div>`;
+  $('#footer').innerHTML = `<button class="totop" data-act="top">${L('Về đầu trang', 'Back to top')}</button><div class="wrap fcols"><div class="flogo">${logoFull('#fff')}<p>${AU ? L('Chậu cây robot, đèn trang trí và đồ công nghệ, giao tới nhà bạn ở Úc.', 'Robot planters, mood lighting and home tech, delivered across Australia.') : L('Phụ kiện công nghệ, đèn LED và đồ thông minh cho gia đình. Bán lẻ và nhập sỉ tận gốc.', 'Tech accessories, LED lights and home tech. Retail and bulk import.')}</p><button class="lk mk-l" data-act="market">${AU ? 'Australia, AUD' : 'Việt Nam, VND'}, ${L('Tiếng Việt', 'English')}</button></div>
+  ${col(L('Mua sắm', 'Shop'), Object.entries(CATS).map(([k, c]) => [tr(c.name), link('tim', { cat: k })]))}${col(L('Hỗ trợ', 'Help'), [[L('Theo dõi đơn hàng', 'Track an order'), '#/don-hang'], ...Object.entries(POLICY).map(([k, v]) => [v[0], link('chinh-sach/' + k)])])}${col('GIGI SHANG', [[L('Giới thiệu', 'About us'), '#/gioi-thieu'], ...(AU ? [] : [[L('Nhập hàng tận gốc', 'Import from China'), '#/nhap-hang']])])}</div>
+  <div class="wrap legal"><p>${esc(CONFIG.company)}. ${L('MST', 'Vietnam tax ID')} ${esc(CONFIG.taxId)}. ${esc(CONFIG.address)}. ${esc(CONFIG.hotline)}, ${esc(CONFIG.email)}</p><p>${L('Bản demo: giá, tồn kho và thời gian giao là số tạm, chưa nhận đơn thật.', 'Demo: prices, stock and delivery times are provisional. We are not taking real orders yet.')}</p></div>`;
 }
 /* Nhớ vị trí cuộn của từng trang để bấm Quay lại thì về đúng chỗ cũ */
 let scrollT; history.scrollRestoration = 'manual';
@@ -29,32 +31,32 @@ addEventListener('pagehide', keepY);
 let lastHash = null;
 function render() {
   const { name, args, q } = route(), key = document.activeElement?.dataset?.k, moved = lastHash !== location.hash;
-  const rowPos = moved ? [] : [...document.querySelectorAll('.row,.slides')].map(e => e.scrollLeft);
+  const rowPos = moved ? [] : [...document.querySelectorAll('.row,.pre-r')].map(e => e.scrollLeft);
   if (!['thanh-toan', 'chinh-sach'].includes(name) && S.buy) { S.buy = null; save(); }
   header();
   $('#main').innerHTML = (Object.hasOwn(PAGES, name) ? PAGES[name] : PAGES[404])(args, q);
-  const h = $('#main h1'), seo = name === 'sp' && byId(args[0])?.seo; document.title = (seo ? seo[0] + ' | ' : name && h ? h.textContent + ' | ' : '') + 'GIGI SHANG';
+  const h = $('#main h1'), seo = name === 'sp' && byId(args[0])?.seo; document.title = (seo ? seo[0] + ' | ' : name && h ? h.textContent + ' | ' : '') + 'GIGI SHANG' + (name ? '' : ' | ' + L('Chậu cây robot, đèn cát chảy, đồ công nghệ', 'Robot planters, moving sand lamps, home tech'));
   if (moved) { const sameList = name === 'tim' && lastHash?.startsWith('#/tim') && key; lastHash = location.hash; if (!sameList) { clearTimeout(scrollT); scrollTo(0, history.state?.y || 0); if (!key) $('#main').focus({ preventScroll: true }); } }
-  else document.querySelectorAll('.row,.slides').forEach((e, i) => { e.scrollLeft = rowPos[i] || 0; });
-  lightUp(); plainForms(); buyBar(); premium(); drive();
+  else document.querySelectorAll('.row,.pre-r').forEach((e, i) => { e.scrollLeft = rowPos[i] || 0; });
+  titles($('#main')); lightUp(); plainForms(); buyBar(); premium(); drive(); motion(); sand();
   if (key) document.querySelector(`[data-k="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
 }
-function openDlg(html, cls = '') { const d = $('#dlg'); d.className = cls; d.innerHTML = `<button class="x" data-act="close" aria-label="Đóng">${icon('close')}</button>${html}`; plainForms(); d.showModal(); }
+function openDlg(html, cls = '') { const d = $('#dlg'); d.className = cls; d.innerHTML = `<button class="x" data-act="close" aria-label="${L('Đóng', 'Close')}">${icon('close')}</button>${html}`; plainForms(); d.showModal(); titles(d, 1); }
 const cur = () => ({ id: sel.id, c: sel.c, o: sel.o, mode: sel.mode, qty: sel.qty });
 const lineOf = b => S.cart.find(l => lineKey(l) === b.dataset.l);
-function added(n, l) { toast(n ? `Đã thêm ${n} sản phẩm. <a href="#/gio-hang">Xem giỏ hàng</a>${shipBar(totals(S.cart.filter(x => !x.later)).le)}` : 'Giỏ hàng đã có hết số lượng còn trong kho.'); }
+function added(n, l) { toast(n ? `${L(`Đã thêm ${n} sản phẩm`, `Added ${n} to your cart`)}. <a href="#/gio-hang">${L('Xem giỏ hàng', 'View cart')}</a>${shipBar(totals(S.cart.filter(x => !x.later)).le)}` : L('Giỏ hàng đã có hết số lượng còn trong kho.', 'Your cart already has all we have in stock.')); }
 function setSelQty(v) { const p = byId(sel.id); sel.qty = sel.mode === 'si' ? clampQty(cur(), v) : Math.max(1, Math.min(p.stock, Math.floor(+v) || 1)); }
 
 /* Báo lỗi ngay dưới ô nhập, thay cho hộp báo của trình duyệt */
 const plainForms = () => document.querySelectorAll('form').forEach(f => { f.noValidate = true; });
-const normPhone = v => { const n = v.replace(/[\s.()-]/g, '').replace(/^\+?84(?=\d{9}$)/, '0'); return n; };
+const normPhone = v => { const n = v.replace(/[\s.()-]/g, '').replace(AU ? /^\+?61(?=\d{9}$)/ : /^\+?84(?=\d{9}$)/, '0'); return n; };
 function errText(el) {
   const v = el.validity, name = el.closest('label')?.firstChild?.textContent.trim().replace(/^./, c => c.toLowerCase());
-  if (v.valueMissing) return el.type === 'checkbox' ? 'Bạn cần đánh dấu đồng ý để đặt hàng.' : `${el.tagName === 'SELECT' ? 'Chọn' : 'Nhập'} ${name}.`;
-  if (v.patternMismatch) return 'Số điện thoại gồm 10 số, bắt đầu bằng 0. Ví dụ: 0912345678.';
-  if (el.minLength > 0 && el.value.trim().length < el.minLength) return `Viết ít nhất ${el.minLength} ký tự.`;
-  if (v.rangeUnderflow) return `Nhập số từ ${el.min} trở lên.`;
-  return v.valid ? '' : 'Giá trị chưa đúng, kiểm tra lại giúp mình.';
+  if (v.valueMissing) return el.type === 'checkbox' ? L('Bạn cần đánh dấu đồng ý để đặt hàng.', 'Please tick the box to place your order.') : `${el.tagName === 'SELECT' ? L('Chọn', 'Choose your') : L('Nhập', 'Enter your')} ${name}.`;
+  if (v.patternMismatch) return el.name === 'zip' ? L('Mã bưu chính Úc gồm 4 số. Ví dụ: 2000.', 'Australian postcodes have 4 digits, such as 2000.') : AU ? L('Số điện thoại Úc gồm 10 số, bắt đầu bằng 0. Ví dụ: 0412 345 678.', 'Use a 10-digit Australian number, such as 0412 345 678.') : L('Số điện thoại gồm 10 số, bắt đầu bằng 0. Ví dụ: 0912345678.', 'Use a 10-digit Vietnamese number starting with 0, such as 0912345678.');
+  if (el.minLength > 0 && el.value.trim().length < el.minLength) return L(`Viết ít nhất ${el.minLength} ký tự.`, `Write at least ${el.minLength} characters.`);
+  if (v.rangeUnderflow) return L(`Nhập số từ ${el.min} trở lên.`, `Enter ${el.min} or more.`);
+  return v.valid ? '' : L('Giá trị chưa đúng, kiểm tra lại giúp mình.', 'Please check this value.');
 }
 let errN = 0;
 function setErr(el, msg) {
@@ -77,7 +79,11 @@ function buyBar() {
 
 /* Chuyển động: ảnh bay vào giỏ, đèn sáng khi cuộn tới. Tắt hết nếu máy khách chọn giảm chuyển động. */
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-const photoOf = b => { const img = (b.closest('.card,.tet-i,.combo') || $('.pd .big') || $('.tet-i'))?.querySelector('img,svg'); return img && { node: img.cloneNode(true), r: img.getBoundingClientRect() }; };
+const photoOf = b => {
+  const spot = b.closest('.spot'), box = b.closest('.card,.tet-i,.combo') || $('.pd .big') || $('.tet-i');
+  if (spot) { const n = new Image(); n.src = byId(b.dataset.id).imgs[1]; return { node: n, r: spot.querySelector('.cmp-h').getBoundingClientRect() }; }
+  const img = box && (box.querySelector('.tet-x') || box.querySelector('img,svg')); return img && { node: img.cloneNode(true), r: img.getBoundingClientRect() };
+};
 function fly(from) {
   if (!from || still.matches) return;
   const cart = $('.cart').getBoundingClientRect(), seen = cart.bottom > 0, to = seen ? cart : $('#toast').getBoundingClientRect();
@@ -111,10 +117,22 @@ addEventListener('scroll', askDrive, { passive: true }); addEventListener('resiz
 
 function premium() {
   const l = document.querySelectorAll('.pre-i'); if (!l.length) return;
-  if (still.matches || !('IntersectionObserver' in window)) return l.forEach(e => e.classList.add('act'));
-  const io = new IntersectionObserver(es => es.forEach(e => { const on = e.intersectionRatio > .74; if (on || phone.matches) e.target.classList.toggle('act', on); }), { threshold: [.5, .75, .9] });
+  if (!phone.matches && fanOn()) return; // máy tính: motion.js lật thẻ theo tay cuộn
+  if (!phone.matches || still.matches || !('IntersectionObserver' in window)) return l.forEach(e => e.classList.add('act'));
+  const io = new IntersectionObserver(es => es.forEach(e => { const on = e.intersectionRatio > .74; e.target.classList.toggle('act', on); }), { threshold: [.5, .75, .9] });
   l.forEach(e => io.observe(e));
 }
+
+/* Rê chuột vào thẻ: tải ảnh thứ hai lúc cần rồi CSS chuyển ảnh. Số là vị trí ảnh rõ nhất, món không ghi thì lấy ảnh số 1 */
+const ALT = { 'den-ban-khong-day': 2, 'den-nen-man-hinh': 2, 'den-day-phao-hoa': 2, 'den-chieu-sao-12-canh': 4, 'kep-day-nam-cham': 3, 'khuech-tan-mua': 3, 'hut-bui-robot-mini': 2, 'khuech-tan-cuc-quang': 2, 'den-tu-cam-ung': 2, 'den-cam-ung-tron': 3 };
+const mouse = matchMedia('(hover: hover) and (min-width: 861px)');
+document.addEventListener('pointerover', e => {
+  const c = mouse.matches && e.pointerType === 'mouse' && e.target.closest('.card'); if (!c || c.dataset.alt) return;
+  const box = c.querySelector('.shot.photo'), p = box && byId(c.querySelector('.wish').dataset.id), src = p && p.imgs[ALT[p.id] || 1]; if (!src) return;
+  c.dataset.alt = 1;
+  const im = new Image(640, 640); im.alt = ''; im.className = 'alt'; im.src = src;
+  im.decode().then(() => { box.append(im); im.offsetWidth; im.classList.add('on'); }, () => {});
+});
 
 /* Hiệu ứng nút riêng cho điện thoại: gợn sáng chỗ ngón tay, nút đổi thành dấu tích, rung nhẹ */
 document.addEventListener('pointerdown', e => {
@@ -127,21 +145,29 @@ function doneBtn(old) {
   if (!phone.matches) return;
   if (!still.matches) navigator.vibrate?.(12);
   const b = old.dataset.k ? document.querySelector(`[data-k="${CSS.escape(old.dataset.k)}"]`) : $(old.closest('.mbar') ? '.mbar .btn' : `.buy [data-act="${old.dataset.act}"]`); if (!b) return;
-  const html = b.innerHTML; b.style.minWidth = b.offsetWidth + 'px'; b.classList.add('done'); b.innerHTML = icon('check') + '<span>Đã thêm</span>';
+  const html = b.innerHTML; b.style.minWidth = b.offsetWidth + 'px'; b.classList.add('done'); b.innerHTML = icon('check') + `<span>${L('Đã thêm', 'Added')}</span>`;
   setTimeout(() => { b.classList.remove('done'); b.innerHTML = html; b.style.minWidth = ''; }, 1400);
 }
 
+/* Đổi quốc gia hoặc ngôn ngữ. Sang nước mới thì chép giỏ hàng qua nếu bên đó đang trống, giá tự tính lại theo tiền nước đó */
+const goMarket = (mk, lg) => {
+  if (mk !== MK) { const k = mk === 'au' ? 'gigishang.au.v1' : 'gigishang.v1'; try { const o = JSON.parse(localStorage.getItem(k)) || {}; if (!o.cart?.length) { o.cart = S.cart.filter(l => l.mode === 'le' && EN[l.id]); localStorage.setItem(k, JSON.stringify(o)); } } catch { /* chế độ riêng tư */ } }
+  try { localStorage.setItem('gigishang.khu', JSON.stringify({ mk, lg })); } catch { return; }
+  location.reload();
+};
 let undoCart = null;
 const ACT = {
   skip: () => { $('#main').focus(); $('#main').scrollIntoView(); },
   top: () => scrollTo({ top: 0, behavior: 'smooth' }), close: () => $('#dlg').close(),
-  slide: b => { const s = $('#slides'), n = s.children.length, i = Math.round(s.scrollLeft / s.clientWidth); s.scrollTo({ left: ((i + +b.dataset.d + n) % n) * s.clientWidth, behavior: 'smooth' }); },
-  menu: () => openDlg(`<h2>Danh mục</h2>${Object.entries(CATS).map(([k, c]) => `<h3><a href="${link('tim', { cat: k })}">${c.name}</a></h3>${c.subs.map(s => `<a href="${link('tim', { cat: k, sub: s })}">${s}</a>`).join('')}`).join('')}<h3>Dịch vụ</h3><a href="#/nhap-hang">Nhập hàng tận gốc</a><a href="#/yeu-thich">Yêu thích</a><a href="#/don-hang">Đơn hàng</a><a href="#/gioi-thieu">Giới thiệu</a>`, 'drawer'),
-  addr: () => openDlg(`<h2>Địa chỉ giao hàng</h2><form class="form" data-form="addr">${addrFields()}<button class="btn">Lưu địa chỉ</button></form>`),
-  wish: b => { const id = b.dataset.id, on = S.wish.includes(id); S.wish = on ? S.wish.filter(x => x !== id) : [id, ...S.wish]; save(); render(); if (!on) document.querySelector(`[data-k="${CSS.escape(b.dataset.k)}"]`)?.classList.add('pop'); toast(on ? 'Đã bỏ khỏi yêu thích' : 'Đã lưu. <a href="#/yeu-thich">Xem danh sách</a>'); },
+  menu: () => openDlg(`<h2>${L('Danh mục', 'Menu')}</h2>${KEYS.map(([id, t]) => `<h3><a href="${purl(byId(id))}">${t}</a></h3>`).join('')}${Object.entries(CATS).map(([k, c]) => `<h3><a href="${link('tim', { cat: k })}">${tr(c.name)}</a></h3>${c.subs.map(s => `<a href="${link('tim', { cat: k, sub: s })}">${tr(s)}</a>`).join('')}`).join('')}<h3>${L('Dịch vụ', 'More')}</h3>${AU ? '' : `<a href="#/nhap-hang">${L('Nhập hàng tận gốc', 'Import from China')}</a>`}<a href="#/yeu-thich">${L('Yêu thích', 'Wishlist')}</a><a href="#/don-hang">${L('Theo dõi đơn hàng', 'Track orders')}</a><button class="lk" data-act="addr">${L('Địa chỉ giao hàng', 'Delivery address')}</button><a href="#/gioi-thieu">${L('Giới thiệu', 'About us')}</a>`, 'drawer'),
+  find: b => { const on = $('.bar').classList.toggle('seek'); b.setAttribute('aria-expanded', on); if (on) $('.search input').focus(); },
+  market: () => openDlg(`<h2>${L('Bạn mua hàng từ đâu?', 'Where are you shopping from?')}</h2><div class="mk-g">${[['vn', 'Việt Nam', L('Giá đồng, giao toàn quốc', 'Prices in VND'), 'vi'], ['au', 'Australia', L('Giá đô la Úc, giao tới Úc', 'Prices in AUD, shipped to Australia'), 'en']].map(([k, t, d, l]) => `<button data-act="goto" data-mk="${k}" data-lg="${k === MK ? LG : l}" aria-pressed="${k === MK}"><span class="mk-f ${k}" aria-hidden="true">${k.toUpperCase()}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div><h3>${L('Ngôn ngữ', 'Language')}</h3><div class="chips">${[['vi', 'Tiếng Việt'], ['en', 'English']].map(([l, t]) => `<button data-act="goto" data-mk="${MK}" data-lg="${l}" aria-pressed="${l === LG}" lang="${l}">${t}</button>`).join('')}</div>`, 'mk-d'),
+  goto: b => b.dataset.mk === MK && b.dataset.lg === LG ? $('#dlg').close() : goMarket(b.dataset.mk, b.dataset.lg),
+  addr: () => openDlg(`<h2>${L('Địa chỉ giao hàng', 'Delivery address')}</h2><form class="form" data-form="addr">${addrFields()}<button class="btn">${L('Lưu địa chỉ', 'Save address')}</button></form>`),
+  wish: b => { const id = b.dataset.id, on = S.wish.includes(id); S.wish = on ? S.wish.filter(x => x !== id) : [id, ...S.wish]; save(); render(); if (!on) document.querySelector(`[data-k="${CSS.escape(b.dataset.k)}"]`)?.classList.add('pop'); toast(on ? L('Đã bỏ khỏi yêu thích', 'Removed from wishlist') : L('Đã lưu. <a href="#/yeu-thich">Xem danh sách</a>', 'Saved. <a href="#/yeu-thich">View wishlist</a>')); },
   quick: b => { const p = byId(b.dataset.id); if (p.opt) { location.hash = link('sp/' + p.id); return; } const f = photoOf(b), n = addCart({ id: p.id, c: p.colors[0], o: '', mode: 'le', qty: 1 }); render(); added(n); if (n) { fly(f); doneBtn(b); } },
   tetset: b => { const f = photoOf(b), n = TET.main.reduce((a, id) => a + addCart({ id, c: byId(id).colors[0], o: '', mode: 'le', qty: 1 }), 0); if (n) { S.coupon = tetSet().code; save(); } render(); added(n); if (n) { fly(f); doneBtn(b); } },
-  view: b => { sel.view = +b.dataset.i; render(); }, color: b => { sel.c = b.dataset.v; render(); }, opt: b => { sel.o = b.dataset.v; render(); },
+  view: b => { sel.view = +b.dataset.i; render(); }, color: b => { sel.c = b.dataset.v; sel.view = byId(sel.id).cimg?.[sel.c] ?? sel.view; render(); }, opt: b => { sel.o = b.dataset.v; render(); },
   mode: b => { if (sel.mode === b.dataset.v) return; sel.mode = b.dataset.v; sel.qty = sel.mode === 'si' ? byId(sel.id).moq : 1; render(); },
   pq: b => { setSelQty(sel.qty + +b.dataset.d * (sel.mode === 'si' ? 10 : 1)); render(); },
   add: b => { const f = photoOf(b), n = addCart(cur()); render(); added(n); if (n) { fly(f); doneBtn(b); } },
@@ -149,29 +175,30 @@ const ACT = {
   combo: b => { const f = photoOf(b), m = byId(b.dataset.id); const n = addCart({ ...cur(), mode: 'le', qty: 1 }) + addCart({ id: m.id, c: m.colors[0], o: '', mode: 'le', qty: 1 }); render(); added(n); if (n) { fly(f); doneBtn(b); } },
   jump: b => document.getElementById(b.dataset.to).scrollIntoView({ behavior: 'smooth' }),
   cq: b => { const l = lineOf(b); l.qty = clampQty(l, l.qty + +b.dataset.d * (l.mode === 'si' ? 10 : 1)) || l.qty; save(); render(); },
-  del: b => { const l = lineOf(b); undoCart = S.cart; S.cart = S.cart.filter(x => x !== l); save(); render(); toast('Đã xóa khỏi giỏ hàng. <button class="lk" data-act="undo">Hoàn tác</button>'); },
-  undo: () => { if (!undoCart) return; S.cart = undoCart; undoCart = null; save(); render(); toast('Đã đưa lại vào giỏ hàng'); },
-  later: b => { const l = lineOf(b); if (l.later) { const q = clampQty(l, l.qty); if (!q) return toast('Giỏ hàng đã có hết số lượng còn trong kho.'); l.qty = q; } l.later = !l.later; save(); render(); },
+  del: b => { const l = lineOf(b); undoCart = S.cart; S.cart = S.cart.filter(x => x !== l); save(); render(); toast(L('Đã xóa khỏi giỏ hàng. <button class="lk" data-act="undo">Hoàn tác</button>', 'Removed from cart. <button class="lk" data-act="undo">Undo</button>')); },
+  undo: () => { if (!undoCart) return; S.cart = undoCart; undoCart = null; save(); render(); toast(L('Đã đưa lại vào giỏ hàng', 'Back in your cart')); },
+  later: b => { const l = lineOf(b); if (l.later) { const q = clampQty(l, l.qty); if (!q) return toast(L('Giỏ hàng đã có hết số lượng còn trong kho.', 'Your cart already has all we have in stock.')); l.qty = q; } l.later = !l.later; save(); render(); },
   cartco: () => { S.buy = null; save(); location.hash = link('thanh-toan/1'); },
   adv: b => { const o = S.orders.find(x => x.code === b.dataset.code), m = b.dataset.m; o.prog[m] = Math.min(FLOW[m].length - 1, o.prog[m] + 1); save(); render(); },
-  cancel: b => openDlg(`<h2>Hủy đơn ${esc(b.dataset.code)}?</h2><p>Đơn đã hủy không khôi phục được, nhưng bạn có thể mua lại.</p><div class="acts"><button class="btn line" data-act="close">Giữ đơn</button><button class="btn" data-act="cancelok" data-code="${esc(b.dataset.code)}">Hủy đơn</button></div>`),
-  cancelok: b => { const o = S.orders.find(x => x.code === b.dataset.code); if (canCancel(o)) o.cancel = true; save(); $('#dlg').close(); render(); toast('Đã hủy đơn'); },
+  cancel: b => openDlg(`<h2>${L('Hủy đơn', 'Cancel order')} ${esc(b.dataset.code)}?</h2><p>${L('Đơn đã hủy không khôi phục được, nhưng bạn có thể mua lại.', 'A cancelled order cannot be restored, but you can buy again.')}</p><div class="acts"><button class="btn line" data-act="close">${L('Giữ đơn', 'Keep order')}</button><button class="btn" data-act="cancelok" data-code="${esc(b.dataset.code)}">${L('Hủy đơn', 'Cancel order')}</button></div>`),
+  cancelok: b => { const o = S.orders.find(x => x.code === b.dataset.code); if (canCancel(o)) o.cancel = true; save(); $('#dlg').close(); render(); toast(L('Đã hủy đơn', 'Order cancelled')); },
   again: b => { const o = S.orders.find(x => x.code === b.dataset.code); let n = 0; o.lines.forEach(({ id, c, o: op, mode, qty }) => { if (byId(id)) n += addCart({ id, c, o: op, mode, qty }); }); location.hash = '#/gio-hang'; added(n); }
 };
+Object.assign(ACT, BOTACT);
 const FORM = {
   search: (f, d) => { const q = {}; if (d.get('q').trim()) q.q = d.get('q').trim(); if (d.get('cat')) q.cat = d.get('cat'); document.activeElement.blur(); const h = link('tim', q); if (h === location.hash) render(); else location.hash = h; },
   filter: (f, d) => applyFilter(f),
-  addr: (f, d) => { S.addr = clean(d); save(); $('#dlg').close(); render(); toast('Đã lưu địa chỉ'); },
+  addr: (f, d) => { S.addr = clean(d); save(); $('#dlg').close(); render(); toast(L('Đã lưu địa chỉ', 'Address saved')); },
   coaddr: (f, d) => { S.addr = clean(d); save(); location.hash = link('thanh-toan/2'); },
-  coupon: (f, d) => { const c = d.get('code').trim().toUpperCase(), x = CONFIG.coupons[c], le = totals(coLines()).le; if (c && (!x || !le || le < (x.min || 0))) { S.coupon = ''; save(); render(); const el = $('.cp input'); el.value = c; setErr(el, !x ? 'Mã này không tồn tại. Kiểm tra lại từng ký tự.' : `Mã chỉ dùng cho hàng có sẵn${x.min ? ' từ ' + vnd(x.min) : ''}.`); el.focus(); return; } else { S.coupon = c; toast(c ? 'Đã áp dụng mã' : 'Đã bỏ mã giảm giá'); } save(); render(); },
+  coupon: (f, d) => { const c = d.get('code').trim().toUpperCase(), x = CONFIG.coupons[c], le = totals(coLines()).le; if (c && (!x || !le || le < (x.min || 0))) { S.coupon = ''; save(); render(); const el = $('.cp input'); el.value = c; setErr(el, !x ? L('Mã này không tồn tại. Kiểm tra lại từng ký tự.', 'We can’t find this code. Check each character.') : L('Mã chỉ dùng cho hàng có sẵn', 'This code is for in-stock items') + (x.min ? L(' từ ', ' from ') + money(x.min) : '') + '.'); el.focus(); return; } else { S.coupon = c; toast(c ? L('Đã áp dụng mã', 'Code applied') : L('Đã bỏ mã giảm giá', 'Code removed')); } save(); render(); },
   place: () => { const o = placeOrder(); if (o) location.replace(link('don-hang/' + o.code + '/moi')); },
-  review: (f, d) => { const x = clean(d); (S.reviews[sel.id] ||= []).unshift({ name: x.name, stars: +x.stars, text: x.text }); save(); render(); toast('Đã đăng đánh giá'); },
-  quote: (f, d) => { S.quotes.unshift({ ...clean(d), code: 'BG' + Date.now().toString(36).slice(-6).toUpperCase() }); save(); render(); toast('Đã lưu yêu cầu báo giá'); },
+  review: (f, d) => { const x = clean(d); (S.reviews[sel.id] ||= []).unshift({ name: x.name, stars: +x.stars, text: x.text }); save(); render(); toast(L('Đã đăng đánh giá', 'Review posted')); },
+  quote: (f, d) => { S.quotes.unshift({ ...clean(d), code: 'BG' + Date.now().toString(36).slice(-6).toUpperCase() }); save(); render(); toast(L('Đã lưu yêu cầu báo giá', 'Quote request saved')); },
   calc: () => {}
 };
 const clean = d => Object.fromEntries([...d].map(([k, v]) => [k, v.trim()]));
 function applyFilter(f) {
-  const old = route().q, q = new URLSearchParams(); if (old.get('q')) q.set('q', old.get('q'));
+  const old = route().q, q = new URLSearchParams(); if (old.get('q')) q.set('q', old.get('q')); if (old.get('nc')) q.set('nc', old.get('nc'));
   for (const [k, v] of new FormData(f)) if (v && !(k === 'sub' && (old.get('cat') || '') !== (new FormData(f).get('cat') || ''))) q.append(k, v);
   if (old.get('sort')) q.set('sort', old.get('sort')); fOpen = true; location.hash = '#/tim?' + q;
 }
@@ -201,8 +228,8 @@ document.addEventListener('input', e => {
   const f = e.target.form;
   if (f?.dataset.live === 'calc') { const v = n => Math.max(0, +f[n].value || 0); $('#calc').innerHTML = calcHtml(v('cny'), Math.floor(v('qty')), v('kg'), v('ship')); }
   if (f?.dataset.form === 'search' && e.target.name === 'q') {
-    const v = e.target.value.trim(), l = v ? findProducts(new URLSearchParams({ q: v, cat: f.cat.value })).slice(0, 7) : [], s = $('#sug');
-    s.innerHTML = l.map((p, i) => `<li role="option" id="s${i}" aria-selected="false"><a tabindex="-1" href="${purl(p)}">${esc(p.name)}<b>${vnd(p.price)}</b></a></li>`).join(''); s.hidden = !l.length; e.target.setAttribute('aria-expanded', String(!!l.length));
+    const v = e.target.value.trim(), l = v ? findProducts(new URLSearchParams({ q: v })).slice(0, 7) : [], s = $('#sug');
+    s.innerHTML = l.map((p, i) => `<li role="option" id="s${i}" aria-selected="false"><a tabindex="-1" href="${purl(p)}">${esc(p.name)}<b>${money(p.price)}</b></a></li>`).join(''); s.hidden = !l.length; e.target.setAttribute('aria-expanded', String(!!l.length));
   }
 });
 document.addEventListener('keydown', e => {
@@ -213,4 +240,5 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && i >= 0 && !$('#sug').hidden) { e.preventDefault(); it[i].firstChild.click(); }
 });
 addEventListener('hashchange', () => { if ($('#dlg').open) $('#dlg').close(); render(); });
-footer(); render();
+document.documentElement.lang = LG === 'en' ? (AU ? 'en-AU' : 'en') : 'vi'; $('.skip').textContent = L('Tới nội dung chính', 'Skip to main content');
+footer(); render(); titles($('#footer'), 1); intro();

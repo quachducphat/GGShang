@@ -1,6 +1,6 @@
 /* Dữ liệu người dùng, lưu trong trình duyệt (localStorage). Khi có máy chủ thì thay load/save bằng API. */
-const KEY = 'gigishang.v1';
-const S = Object.assign({ cart: [], wish: [], seen: [], orders: [], quotes: [], reviews: {}, addr: null, buy: null, coupon: '', co: { ship: 'std', pay: 'cod' } }, load());
+const KEY = AU ? 'gigishang.au.v1' : 'gigishang.v1'; // mỗi nước một giỏ hàng, vì giá và địa chỉ khác nhau
+const S = Object.assign({ cart: [], wish: [], seen: [], orders: [], quotes: [], reviews: {}, addr: null, buy: null, coupon: '', co: { ship: 'std', pay: AU ? 'card' : 'cod' } }, load());
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* chế độ riêng tư: chỉ giữ trong phiên */ } }
 
@@ -9,7 +9,6 @@ S.cart = S.cart.filter(l => byId(l.id));
 if (S.buy && !byId(S.buy.id)) S.buy = null;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const vnd = n => Math.round(n).toLocaleString('vi-VN') + 'đ';
 const plain = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 const r1000 = n => Math.round(n / 1000) * 1000;
 
@@ -24,8 +23,9 @@ function unitPrice(p, o, mode, qty) {
 /* Chủ đề Tết */
 const TET = CONFIG.tet;
 const tetDays = () => Math.ceil((new Date(TET.date) - Date.now()) / 864e5);
-const tetOn = () => TET.on && tetDays() > 0;
-const tetBy = () => Date.now() < +new Date(TET.orderBy + 'T23:59:59+07:00') ? `Đặt trước hết ${TET.orderBy.split('-').slice(1).reverse().map(Number).join('/')} để nhận trước Tết` : '';
+const tetOn = () => TET.on && !AU && tetDays() > 0;
+TET.name = L(TET.name, 'Tết, Lunar New Year');
+const tetBy = () => Date.now() < +new Date(TET.orderBy + 'T23:59:59+07:00') ? L('Đặt trước hết ', 'Order by ') + TET.orderBy.split('-').slice(1).reverse().map(Number).join('/') + L(' để nhận trước Tết', ' to receive it before Tết') : '';
 /* Giá mua cả bộ, dùng mã giảm nhiều nhất đang có */
 function tetSet() {
   const full = TET.main.reduce((a, id) => a + byId(id).price, 0);
@@ -50,17 +50,19 @@ function addCart(l) {
 function totals(lines, co = S.co, coupon = S.coupon) {
   const sum = m => lines.filter(l => l.mode === m).reduce((a, l) => a + unitPrice(byId(l.id), l.o, m, l.qty) * l.qty, 0);
   const le = sum('le'), si = sum('si');
-  const cp = CONFIG.coupons[coupon], discount = cp && le && le >= (cp.min || 0) ? Math.round(cp.off(le)) : 0;
+  const cp = CONFIG.coupons[coupon], discount = cp && le && le >= (cp.min || 0) ? cent(cp.off(le)) : 0;
   const shipFee = !le ? 0 : co.ship === 'fast' ? CONFIG.shipFast : le >= CONFIG.freeShipFrom ? 0 : CONFIG.shipStandard;
   const kg = Math.ceil(lines.filter(l => l.mode === 'si').reduce((a, l) => a + byId(l.id).kg * l.qty, 0) - 1e-9);
   const freight = kg * CONFIG.freightPerKg;
-  const deposit = Math.round(si * CONFIG.depositRate);
-  const total = le - discount + shipFee + si + freight;
-  const dueNow = co.pay === 'cod' ? deposit : le - discount + shipFee + deposit;
+  const deposit = cent(si * CONFIG.depositRate);
+  const total = cent(le - discount + shipFee + si + freight);
+  const dueNow = co.pay === 'cod' ? deposit : cent(le - discount + shipFee + deposit);
   return { le, si, discount, shipFee, kg, freight, deposit, total, dueNow, later: total - dueNow };
 }
+/* Thời gian giao, số lấy từ CONFIG */
+const shipDays = k => AU ? L(`dự kiến ${k === 'fast' ? CONFIG.daysFast : CONFIG.days} ngày làm việc`, `est. ${k === 'fast' ? CONFIG.daysFast : CONFIG.days} business days`) : (k === 'fast' ? CONFIG.daysFast : CONFIG.days) + L(' ngày', ' days');
 const FLOW = {
-  le: ['Đã đặt hàng', 'Đang đóng gói', 'Đang giao', 'Đã giao'],
-  si: ['Đã đặt hàng', 'Đã nhận cọc', 'Mua tại xưởng', 'Kho Quảng Châu', 'Thông quan', 'Kho Việt Nam', 'Đã giao']
+  le: AU ? L(['Đã đặt hàng', 'Mua và kiểm hàng', 'Đang bay sang Úc', 'Hải quan Úc', 'Đã giao'], ['Ordered', 'Packed and checked', 'In the air', 'Australian customs', 'Delivered']) : L(['Đã đặt hàng', 'Đang đóng gói', 'Đang giao', 'Đã giao'], ['Ordered', 'Packing', 'On the way', 'Delivered']),
+  si: L(['Đã đặt hàng', 'Đã nhận cọc', 'Mua tại xưởng', 'Kho Quảng Châu', 'Thông quan', 'Kho Việt Nam', 'Đã giao'], ['Ordered', 'Deposit received', 'Bought at factory', 'Guangzhou warehouse', 'Customs', 'Vietnam warehouse', 'Delivered'])
 };
 const ratingOf = p => { const m = S.reviews[p.id] || []; const n = p.n + m.length; return { n, avg: !n ? 0 : (p.rate * p.n + m.reduce((a, r) => a + r.stars, 0)) / n }; };
