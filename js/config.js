@@ -13,7 +13,7 @@ const CONFIG = {
   tet: {
     on: true, date: '2027-02-06T00:00:00+07:00', name: 'Tết Đinh Mùi',
     orderBy: '2027-01-28', // đặt hết ngày này thì kịp nhận trước Tết, sửa theo đơn vị giao hàng
-    main: ['den-day-phao-hoa', 'den-ban-khong-day']
+    main: ['den-day-hoa-dao', 'den-tulip', 'den-day-bong-edison', 'den-day-hoa-soi-quang', 'den-cau-thuy-tinh-nut'] // đèn Tết ở trang chủ, lời giới thiệu nằm ở TETCOPY trong pages.js
   },
   // Phí mẫu
   freeShipFrom: 500000, shipStandard: 25000, shipFast: 45000, days: '2-4', daysFast: '1-2',
@@ -22,6 +22,9 @@ const CONFIG = {
   serviceFee: 0.03,         // phí mua hộ
   depositRate: 0.5,         // đặt cọc hàng nhập
   tiers: [[1, 0.72], [5, 0.65], [20, 0.58]], // [bội số của MOQ, hệ số giá so với giá lẻ]
+  // Giá nơi khác đang bán CÙNG MẪU, chỉ điền giá thật có link kiểm tra được. Web tự ghi "Shop X bán ...", tự tính rẻ hơn bao nhiêu,
+  // và tự ẩn khi giá đó không cao hơn giá mình hoặc đã xem quá 30 ngày. Mẫu: 'den-tulip': { gia: 590000, noi: 'Shop X', link: 'https://...', ngay: '2026-12-31' }
+  giaNoiKhac: {},
   coupons: {
     GIGI10: { label: 'Giảm 10% hàng lẻ, tối đa 100.000đ', en: '10% off retail items, up to 100.000đ', off: g => Math.min(g * 0.1, 100000) },
     LED50: { label: 'Giảm 50.000đ cho hàng lẻ từ 400.000đ', en: '50.000đ off retail items from 400.000đ', min: 400000, off: () => 50000 }

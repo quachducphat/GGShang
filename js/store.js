@@ -24,6 +24,7 @@ function unitPrice(p, o, mode, qty) {
 const TET = CONFIG.tet;
 const tetDays = () => Math.ceil((new Date(TET.date) - Date.now()) / 864e5);
 const tetOn = () => TET.on && !AU && tetDays() > 0;
+const tetLink = () => '#/tim?' + new URLSearchParams({ cat: 'den-led', sub: 'Đèn Tết' });
 TET.name = L(TET.name, 'Tết, Lunar New Year');
 const tetBy = () => Date.now() < +new Date(TET.orderBy + 'T23:59:59+07:00') ? L('Đặt trước hết ', 'Order by ') + TET.orderBy.split('-').slice(1).reverse().map(Number).join('/') + L(' để nhận trước Tết', ' to receive it before Tết') : '';
 /* Giá mua cả bộ, dùng mã giảm nhiều nhất đang có */
@@ -40,7 +41,10 @@ function clampQty(l, qty, lines = S.cart) {
   const other = lines.filter(x => x.id === l.id && x.mode === 'le' && !x.later && lineKey(x) !== lineKey(l)).reduce((a, x) => a + x.qty, 0);
   return Math.max(0, Math.min(p.stock - other, Math.max(1, qty)));
 }
+/* Chưa có mã nào thì tự gài mã chung, đúng với giá đang hiện trên web */
+const autoCode = () => { if (!S.coupon) S.coupon = CODE; };
 function addCart(l) {
+  if (l.mode === 'le') autoCode();
   const old = S.cart.find(x => lineKey(x) === lineKey(l));
   const had = old && !old.later ? old.qty : 0, q = clampQty(l, had + l.qty);
   if (q <= had) return 0;
@@ -66,3 +70,22 @@ const FLOW = {
   si: L(['Đã đặt hàng', 'Đã nhận cọc', 'Mua tại xưởng', 'Kho Quảng Châu', 'Thông quan', 'Kho Việt Nam', 'Đã giao'], ['Ordered', 'Deposit received', 'Bought at factory', 'Guangzhou warehouse', 'Customs', 'Vietnam warehouse', 'Delivered'])
 };
 const ratingOf = p => { const m = S.reviews[p.id] || []; const n = p.n + m.length; return { n, avg: !n ? 0 : (p.rate * p.n + m.reduce((a, r) => a + r.stars, 0)) / n }; };
+
+/* Mã giảm giá đang chạy cho mọi món */
+const CODE = 'GIGI10', codeOf = () => CONFIG.coupons[CODE];
+const hasCode = () => S.coupon === CODE;
+const cutPrice = n => cent(n - codeOf().off(n)); // giá một món sau khi trừ mã
+const codeText = () => L(codeOf().label, codeOf().en);
+
+/* Giá sau mã là số chính, giá gốc gạch nhỏ bên cạnh. Bỏ món vào giỏ thì mã tự gài (addCart), nên số khách thấy đúng là số khách trả */
+const salePrice = (n, was = n) => `<div class="price sale"><b class="ct" data-a="${n}" data-b="${cutPrice(n)}">${money(cutPrice(n))}</b><s><span class="vh">${L('Giá gốc', 'Was')} </span>${money(was)}</s></div>`;
+const codeRow = (p, k) => hasCode()
+  ? `<p class="pc on">${icon('check')}<span>${L('Đã trừ mã', 'Code')} ${CODE}${L('', ' applied')}</span></p>`
+  : `<button class="pc" data-act="takecode" data-k="${k}"><span>${L('Lấy mã', 'Get code')} <b>${CODE}</b><span class="pc-x">${L(' để có giá này', ' for this price')}</span></span></button>`;
+/* Giá nơi khác bán cùng mẫu, lấy từ config.js, phải có link và ngày xem */
+const refOf = p => { const r = !AU && CONFIG.giaNoiKhac?.[p.id]; return r && r.noi && /^https:/.test(r.link) && r.gia > cutPrice(p.price) && Date.now() - new Date(r.ngay) < 30 * 864e5 ? { ...r, pct: Math.floor((1 - cutPrice(p.price) / r.gia) * 100) } : null; };
+const refRow = p => { const r = refOf(p); return r ? `<p class="rf">${esc(r.noi)} ${L('bán', 'sells it for')} <a href="${esc(r.link)}" target="_blank" rel="nofollow noopener">${money(r.gia)}</a> <span>(${L('xem ngày', 'checked')} ${r.ngay.split('-').slice(1).reverse().map(Number).join('/')})</span></p>` : ''; };
+/* Huy hiệu giảm giá: số phần trăm thật của từng món là chính, Gigi nhỏ ngồi trên mép thẻ */
+const cutPct = n => Math.round((1 - cutPrice(n) / n) * 100); // món giá cao chạm mức giảm tối đa nên phần trăm thật nhỏ hơn 10
+const seal = (t, top = '') => `<span class="sl" aria-hidden="true"><svg viewBox="0 0 64 74"><g class="sl-l"><path d="M32 16C30 5 22 0 10 0 11 10 19 17 32 16Z"/><path d="M32 16C33 3 42-4 54-5 54 7 45 15 32 16Z"/></g><rect class="sl-b" x="4" y="15" width="56" height="56" rx="15"/><g class="sl-e"><rect x="15" y="26" width="14" height="22" rx="7"/><rect x="35" y="26" width="14" height="22" rx="7"/></g><g class="sl-p"><rect x="19" y="32" width="7" height="12" rx="3.500"/><rect x="39" y="32" width="7" height="12" rx="3.500"/></g></svg><b class="sl-s">${top ? `<i>${top}</i>` : '-'}${t}<small>%</small></b></span>`;
+const saleTag = p => { const r = refOf(p); return r ? seal(r.pct, L('Rẻ hơn', 'Cheaper')) : seal(cutPct(p.price)); };

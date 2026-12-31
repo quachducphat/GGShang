@@ -2,12 +2,12 @@
    Việt Nam: san-pham/<mã>.html, tiếng Việt, giá đồng. Úc: au/<slug>.html, tiếng Anh, giá AUD. */
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const code = ['config', 'market', 'data', 'data-that', 'data-en', 'art', 'store', 'pages'].map(f => read('js/' + f + '.js')).join('\n') + '\nthis.X = { CONFIG, CATS, PRODUCTS, PAGES, esc, tr, EN };';
+const code = ['config', 'market', 'data', 'data-that', 'data-en', 'art', 'store', 'linhvat', 'pages'].map(f => read('js/' + f + '.js')).join('\n') + '\nthis.X = { CONFIG, CATS, PRODUCTS, PAGES, esc, tr, EN };';
 const load = MKT => { const c = vm.createContext({ MKT, localStorage: { getItem: () => null, setItem() {} }, innerWidth: 1200, URLSearchParams }); vm.runInContext(code, c); return c.X; };
 const strip = h => h.replace(/<meta property="og:[^>]*>\n/g, '').replace(/<meta name="description"[^>]*>\n/, '').replace(/<link rel="(canonical|alternate)"[^>]*>\n/g, '');
 const base = strip(read('index.html')), start = (h, js) => h.replace('<script src="js/config.js">', () => '<script>' + js + '</script>\n<script src="js/config.js">');
 const vn = load('vn'), au = load('au'), site = vn.CONFIG.site.replace(/\/$/, ''), { esc } = vn;
-const alt = (v, a) => [['vi-VN', v], ['en-AU', a], ['x-default', v]].map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${site + u}">\n`).join('');
+const alt = (v, a) => (v && a ? [['vi-VN', v], ['en-AU', a], ['x-default', v]] : []).map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${site + u}">\n`).join('');
 const og = (title, desc, img, url, type) => `<meta property="og:type" content="${type}">\n<meta property="og:title" content="${esc(title)}">\n<meta property="og:description" content="${esc(desc)}">\n<meta property="og:image" content="${img}">\n<meta property="og:url" content="${url}">\n`;
 const urls = ['/', '/au/'];
 for (const [mk, X, dir] of [['vn', vn, 'san-pham'], ['au', au, 'au']]) {
@@ -18,7 +18,7 @@ for (const [mk, X, dir] of [['vn', vn, 'san-pham'], ['au', au, 'au']]) {
       additionalProperty: Object.entries(p.specs).map(([name, value]) => ({ '@type': 'PropertyValue', name, value })),
       offers: { '@type': 'Offer', price: p.price, priceCurrency: isAu ? 'AUD' : 'VND', availability: 'https://schema.org/' + (p.stock > 0 ? 'InStock' : 'OutOfStock'), url } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [[isAu ? 'Home' : 'Trang chủ', site + (isAu ? '/au/' : '/')], [p.name, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }];
-    const head = `<base href="../index.html">\n<title>${esc(title)} | GIGI SHANG</title>\n<meta name="description" content="${esc(desc)}">\n<link rel="canonical" href="${url}">\n${alt('/san-pham/' + p.id, '/au/' + p.slug)}${og(title, desc, img[0], url, 'product')}<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+    const head = `<base href="../index.html">\n<title>${esc(title)} | GIGI SHANG</title>\n<meta name="description" content="${esc(desc)}">\n<link rel="canonical" href="${url}">\n${alt(vn.PRODUCTS.some(x => x.id === p.id) && '/san-pham/' + p.id, au.PRODUCTS.some(x => x.id === p.id) && '/au/' + p.slug)}${og(title, desc, img[0], url, 'product')}<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
     let h = base.replace(/<title>.*?<\/title>/, () => head).replace('<main id="main" tabindex="-1"></main>', () => '<main id="main" tabindex="-1">' + X.PAGES.sp([p.id]) + '</main>');
     if (isAu) h = h.replace('<html lang="vi">', '<html lang="en-AU">').replace('Tới nội dung chính', 'Skip to main content');
     fs.writeFileSync(path.join(out, file + '.html'), start(h, `window.MKT = '${mk}'; window.START = '#/sp/${p.id}';`));

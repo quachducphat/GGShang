@@ -1,83 +1,65 @@
-/* Hai món chủ lực: chậu cây robot có mặt sống động và đèn cát chảy. Kèm màn mở đầu bằng logo và chữ tiêu đề bay vào. */
+/* Chậu cây robot, ảnh bìa, đèn cát chảy, màn mở đầu bằng logo và chữ tiêu đề bay vào. */
 const letters = (t, from = 0) => { let n = from; return t.split(' ').map(w => `<span class="w">${[...w].map(c => `<i style="--n:${n++}">${esc(c)}</i>`).join('')}</span>`).join(' '); };
 
 /* Ảnh thật của xưởng đã tách nền; khuôn mặt vẽ đè đúng chỗ màn hình. top là vị trí mặt theo phần trăm chiều cao ảnh */
 const BOTS = { hong: ['Hồng phấn', 56], xanh: ['Xanh bạc hà', 59.2], tim: ['Tím khói', 59.6] };
 const MOODS = ['look', 'happy', 'wink', 'thirst', 'sleep'];
 const face = `<svg class="face" viewBox="0 0 100 64" aria-hidden="true"><rect class="scr" x="3" y="2" width="94" height="56" rx="20"/>
-<g class="m look"><g class="eye"><circle cx="27" cy="22" r="13.5"/><circle class="pu" cx="27" cy="22" r="7"/></g><g class="eye"><circle cx="73" cy="22" r="13.5"/><circle class="pu" cx="73" cy="22" r="7"/></g><path class="mo" d="M45 43q5 4 10 0"/></g>
+<g class="m look"><g class="eye"><rect class="wt" x="14.5" y="7.5" width="25" height="29" rx="9.5"/><rect class="pu" x="21" y="14.5" width="12" height="15" rx="5"/><circle class="gl" cx="32" cy="14" r="2.6"/></g><g class="eye"><rect class="wt" x="60.5" y="7.5" width="25" height="29" rx="9.5"/><rect class="pu" x="67" y="14.5" width="12" height="15" rx="5"/><circle class="gl" cx="78" cy="14" r="2.6"/></g><path class="mo" d="M45 43q5 4 10 0"/></g>
 <g class="m happy"><path class="li" d="M15 27q12-18 24 0M61 27q12-18 24 0"/><path class="mf" d="M40 38h20q-1 13-10 13t-10-13z"/><circle class="ck" cx="12" cy="40" r="5"/><circle class="ck" cx="88" cy="40" r="5"/></g>
-<g class="m wink"><g class="eye"><circle cx="27" cy="22" r="13.5"/><circle class="pu" cx="27" cy="22" r="7"/></g><path class="li" d="M61 26q12-12 24 0"/><path class="mo" d="M47 38q8 2 1 6 9 2 0 7"/></g>
+<g class="m wink"><g class="eye"><rect class="wt" x="14.5" y="7.5" width="25" height="29" rx="9.5"/><rect class="pu" x="21" y="14.5" width="12" height="15" rx="5"/><circle class="gl" cx="32" cy="14" r="2.6"/></g><path class="li" d="M61 26q12-12 24 0"/><path class="mo" d="M47 38q8 2 1 6 9 2 0 7"/></g>
 <g class="m thirst"><path class="ha" d="M13.500 20a13.500 13.500 0 0 0 27 0zM59.500 20a13.500 13.500 0 0 0 27 0z"/><circle class="pu" cx="27" cy="24" r="5"/><circle class="pu" cx="73" cy="24" r="5"/><path class="li" d="M11 15l30 5M89 15l-30 5"/><path class="mo" d="M38 47q4-7 8-2t8 0 8 2"/><path class="dr" d="M92 26q6 8 0 11-6-3 0-11z"/></g>
 <g class="m sleep"><path class="li" d="M15 22q12 9 24 0M61 22q12 9 24 0"/><path class="mo" d="M47 42h6"/><path class="zz" d="M82 2h8l-8 9h8M92-9h6l-6 7h6"/></g></svg>`;
 const bot = (k, mood = 'look', act = 'poke', label = '') => `<button class="bot b-${k}" data-act="${act}" data-bot="${k}" data-mood="${mood}" style="--ft:${BOTS[k][1]}%" aria-label="${label || L('Chạm để chậu robot đổi nét mặt', 'Tap to change the robot’s face')}"><span class="bot-i"><img src="assets/sp/robot-${k}.webp" width="800" height="800" alt="" draggable="false">${face}</span></button>`;
 const KEYS = [['chau-cay-robot', L('Chậu cây robot', 'Robot planter')], ['den-cat-chay', L('Đèn cát chảy', 'Moving sand lamp')]];
 
-const heroSec = () => { const t = L(['Cây khát,', 'chậu', 'nhăn mặt.'], ['Thirsty plant,', 'grumpy', 'pot.']); let n = 0; return `<section class="bh"><div class="wrap"><h1 aria-label="${t.join(' ')}">${t.map(x => { const h = `<span class="hx" aria-hidden="true">${letters(x, n)} </span>`; n += x.length; return h; }).join('')}</h1>
-  <div class="bh-c"><p>${L('Chậu cây robot đọc độ ẩm đất rồi hiện thành nét mặt. Nhìn là biết lúc nào cần tưới.', 'A planter that reads the soil and shows it on its face. One look and you know when to water.')}</p><div class="acts"><button class="btn go" data-act="water" data-k="water">${roll(L('Tưới thử', 'Water it'))}</button><a class="btn line go" href="${purl(byId('chau-cay-robot'))}">${roll(L('Xem chậu robot', 'Meet the robots'))}</a></div></div>
-  <div class="bh-b">${bot('xanh')}${bot('tim', 'sleep')}${bot('hong', 'thirst')}</div></div></section>`; };
+/* Dây đèn vắt ngang: mỗi bóng sáng nối tiếp nhau */
+const lights = (w, n, dip, id) => { const seg = w / n; let d = `M0 8`, b = ''; for (let i = 0; i < n; i++) { const x = i * seg; d += `Q${x + seg / 2} ${8 + dip * 2} ${x + seg} 8`; for (const t of [.2, .5, .8]) { const y = 8 + dip * 4 * t * (1 - t), X = x + seg * t; b += `<g style="--i:${(i * 3 + t * 3).toFixed(1)}"><path d="M${X.toFixed(1)} ${y.toFixed(1)}v5"/><circle class="ha1" cx="${X.toFixed(1)}" cy="${(y + 11).toFixed(1)}" r="13"/><circle cx="${X.toFixed(1)}" cy="${(y + 11).toFixed(1)}" r="4.600"/></g>`; } } return `<svg class="wire ${id}" viewBox="0 0 ${w} ${dip + 40}" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path class="wr" d="${d}"/>${b}</svg>`; };
+const PETALS = `<div class="pt" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="left:${(i * 37 + 5) % 100}%;--d:${9 + i % 5 * 1.7}s;--w:${-i * 1.3}s;--s:${.7 + i % 4 * .22}"></i>`).join('')}</div>`;
 
-/* Dải sản phẩm nghiêng chạy ngang, như trang mẫu */
-const STRIP = ['chau-cay-robot', 'den-cat-chay', 'den-thien-ha', 'khuech-tan-cuc-quang', 'den-ban-khong-day', 'may-in-mini', 'den-nen-tv', 'khuech-tan-mua', 'hut-bui-robot-mini', 'qua-cau-pha-le', 'den-hoang-hon-mini', 'gia-do-hut-chan-khong'];
-const stripSec = () => { const one = dup => STRIP.map(id => { const p = byId(id); return `<a class="st-i" href="${purl(p)}" data-cur="${L('Xem', 'View')}" ${dup ? 'tabindex="-1"' : ''}><img src="${p.imgs[0]}" width="640" height="640" alt="${esc(p.name)}" loading="lazy"><b>${money(p.price)}</b></a>`; }).join(''); return `<section class="strip" aria-label="${L('Sản phẩm', 'Products')}"><div class="st-t"><div>${one()}</div><div aria-hidden="true">${one(1)}</div></div></section>`; };
+const heroSec = () => {
+  const tet = tetOn(), t = tet ? L(['Tết này', 'nhà mình', 'sáng đèn.'], ['Light up', 'the house', 'for Tết.']) : L(['Cây khát,', 'chậu', 'nhăn mặt.'], ['Thirsty plant,', 'grumpy', 'pot.']); let n = 0;
+  return `<section class="bh ${tet ? 'tt' : ''}">${tet ? `${lights(1440, 8, 30, 'top')}<div class="dao">${canhDao()}</div>${PETALS}` : ''}<div class="wrap"><h1 aria-label="${t.join(' ')}">${t.map(x => { const h = `<span class="hx" aria-hidden="true">${letters(x, n)} </span>`; n += x.length; return h; }).join('')}</h1>
+  <div class="bh-c">${tet ? `<p>${L('Năm món đèn treo sân, treo cành, để bàn. Gigi giữ sẵn một bao lì xì cho bạn.', 'Five lights for the yard, the branches and the table. Gigi has a red envelope for you.')}</p><div class="acts"><button class="btn go" data-act="jump" data-to="den-tet" data-k="hero1">${L('Xem đèn Tết', 'See the lights')}</button><button class="btn line go" data-act="lixi" data-k="hero2">${L('Bóc lì xì', 'Open the envelope')}</button></div>` : `<p>${L('Chậu cây robot đọc độ ẩm đất rồi hiện thành nét mặt. Nhìn là biết lúc nào cần tưới.', 'A planter that reads the soil and shows it on its face. One look and you know when to water.')}</p><div class="acts"><button class="btn go" data-act="water" data-k="water">${L('Tưới thử', 'Water it')}</button><a class="btn line go" href="${purl(byId('chau-cay-robot'))}">${L('Xem chậu robot', 'Meet the robots')}</a></div>`}</div>
+  ${tet ? `<div class="bh-g">${gigi({ mood: 'happy', act: 'lixi', hold: 1, label: L('Gigi cầm bao lì xì, chạm để bóc', 'Gigi is holding a red envelope, tap to open it') })}</div>` : `<div class="bh-b">${bot('xanh')}${bot('tim', 'sleep')}${bot('hong', 'thirst')}</div>`}</div></section>`;
+};
 
-/* Câu chuyện của chậu robot: đứng yên trên màn hình, cuộn tới đâu đổi mặt tới đó */
-const STEPS_BOT = () => [
-  [L('Khát nước.', 'Thirsty.'), L('Đất khô là mặt xị xuống. Bạn thấy ngay, không cần chọc tay vào đất.', 'Dry soil, long face. You see it straight away, no finger in the dirt.')],
-  [L('Tươi tỉnh.', 'Much better.'), L('Đổ nước vào khoang dưới đáy, cây tự hút dần và mặt chậu vui lại.', 'Fill the tank in the base. The plant drinks as it needs and the smile comes back.')],
-  [L('Buồn ngủ.', 'Sleepy.'), L('Cảm biến theo dõi cả môi trường quanh cây, không chỉ độ ẩm đất.', 'Sensors watch the space around the plant too, not only the soil.')]
-];
-const pinOn = () => fanOn() || (phone.matches && !still.matches); // gắn ngay lúc vẽ trang, để trang đủ dài khi khách bấm Quay lại
-const storySec = () => { const p = byId('chau-cay-robot'); return `<section class="rs ${pinOn() ? 'live' : ''}" data-s="0"><div class="rs-s"><div class="wrap"><div class="rs-t">${STEPS_BOT().map(([t, d], i) => `<div class="rs-x x${i}"><h2 aria-label="${t}"><span aria-hidden="true">${letters(t)}</span></h2><p>${d}</p></div>`).join('')}
-  <div class="rs-x x3"><h2 aria-label="${L('Chọn một em.', 'Pick your pot.')}"><span aria-hidden="true">${letters(L('Chọn một em.', 'Pick your pot.'))}</span></h2><p>${esc(p.name)}. ${L('Cây không đi kèm.', 'Plant not included.')}</p>${price(p)}<div class="acts"><button class="btn go" data-act="botadd" data-k="botadd">${roll(L('Thêm vào giỏ', 'Add to cart'))}</button><a class="btn line go" href="${purl(p)}">${roll(L('Xem chi tiết', 'See details'))}</a></div></div></div>
-  <div class="rs-b" role="group" aria-label="${L('Chọn màu', 'Choose a colour')}">${Object.keys(BOTS).map((k, i) => bot(k, ['thirst', 'wink', 'sleep'][i], 'pickbot', L('Chọn màu ', 'Choose ') + tr(BOTS[k][0]))).join('')}</div><i class="can" aria-hidden="true"></i></div></div></section>`; };
+/* Hai món chủ lực đứng cạnh nhau trong một màn hình */
+const duoSec = () => { const p = byId('chau-cay-robot'); return `<section class="wrap duo" data-say="${L('Bạn mình đó, tưới thử đi.', 'My friends here. Give them some water.')}" data-mo="happy"><div class="rs"><div class="rs-t"><h2>${L('Cây khát, chậu nhăn mặt.', 'Thirsty plant, grumpy pot.')}</h2><p>${L('Cảm biến đọc độ ẩm đất, màn hình hiện thành nét mặt. Chọn một em rồi tưới thử.', 'It reads the soil and shows it on its face. Pick one, then water it.')} ${L('Cây không đi kèm.', 'Plant not included.')}</p>${salePrice(p.price)}${codeRow(p, 'cr')}<div class="acts"><button class="btn go white" data-act="botadd" data-k="botadd">${L('Thêm vào giỏ', 'Add to cart')}</button><button class="btn line go" data-act="water" data-k="water">${L('Tưới thử', 'Water it')}</button><a class="lk2" href="${purl(p)}">${L('Xem chi tiết', 'See details')}</a></div></div>
+  <div class="rs-b" role="group" aria-label="${L('Chọn màu', 'Choose a colour')}">${Object.keys(BOTS).map(k => bot(k, 'thirst', 'pickbot', L('Chọn màu ', 'Choose ') + tr(BOTS[k][0]))).join('')}</div></div>${lampSec()}</section>`; };
 
 /* Đèn cát chảy: cát là mô phỏng từng hạt, lật là rơi thật */
 const LIGHTS = ['#4aa3ff', '#ff9d4a', '#46e08a', '#ff4f8b', '#a565ff', '#ffe9c9'];
-const lampSec = () => { const p = byId('den-cat-chay'); return `<section class="lamp" style="--lc:${LIGHTS[0]}"><div class="wrap"><div class="lp"><button class="lp-r" data-act="flip" data-k="flip" aria-label="${L('Lật đèn cho cát chảy', 'Flip the lamp to start the sand')}"><canvas width="240" height="240" aria-hidden="true"></canvas></button><span class="lp-b" aria-hidden="true"><i></i></span></div>
-  <div class="lp-t"><h2>${L('Lật một cái, núi mọc lại.', 'Flip it. Grow new mountains.')}</h2><p>${L('Cát lọt qua lớp bọt khí rồi xếp thành cảnh khác, không lần nào giống lần nào. Chạm đế để đổi màu đèn.', 'Sand slips through a layer of bubbles and settles into a new scene every time. Tap the base to change the light.')}</p>
+const lampSec = () => { const p = byId('den-cat-chay'); return `<div class="lamp" style="--lc:${LIGHTS[0]}"><div class="lp-t"><h2>${L('Lật một cái, núi mọc lại.', 'Flip it. Grow new mountains.')}</h2>
   <div class="lp-c" role="group" aria-label="${L('Màu đèn', 'Light colour')}">${LIGHTS.map((c, i) => `<button data-act="lampc" data-v="${c}" style="--c:${c}" aria-pressed="${!i}" aria-label="${L('Màu đèn', 'Light colour')} ${i + 1}"></button>`).join('')}</div>
-  ${price(p)}<div class="acts"><button class="btn go" data-act="flip">${roll(L('Lật đèn', 'Flip the lamp'))}</button><button class="btn line go" data-act="quick" data-id="${p.id}" data-k="lq">${roll(L('Thêm vào giỏ', 'Add to cart'))}</button></div></div>
-  <div class="lp-p">${[0, 3, 2].map(i => `<a href="${purl(p)}" data-cur="${L('Xem', 'View')}" ${i ? 'tabindex="-1"' : ''}><img src="${p.imgs[i]}" width="640" height="640" alt="${i ? '' : esc(p.name)}" loading="lazy"></a>`).join('')}</div></div></section>`; };
-
-const finSec = () => `<section class="fin"><div class="fin-b">${bot('hong')}</div><div class="fin-c"><h2>${L('Mang một em về bàn nhé?', 'Got room on your desk?')}</h2><a class="btn go white" href="${purl(byId('chau-cay-robot'))}">${roll(L('Chọn màu chậu', 'Choose a colour'))}</a></div></section>`;
+  ${salePrice(p.price)}${codeRow(p, 'cl')}<div class="acts"><button class="btn go" data-act="quick" data-id="${p.id}" data-k="lq">${L('Thêm vào giỏ', 'Add to cart')}</button><button class="btn line go" data-act="flip" data-k="fl2">${L('Lật đèn', 'Flip the lamp')}</button><a class="lk2" href="${purl(p)}">${L('Xem chi tiết', 'See details')}</a></div></div>
+  <div class="lp"><button class="lp-r" data-act="flip" data-k="flip" aria-label="${L('Lật đèn cho cát chảy', 'Flip the lamp to start the sand')}"><canvas width="240" height="240" aria-hidden="true"></canvas></button><span class="lp-b" aria-hidden="true"><i></i></span></div></div>`; };
 
 /* ---------- Phần chạy ---------- */
-let moodT = 0, pickBot = 'hong', lampOn = LIGHTS[0];
+let moodT = 0, watered = false, pickBot = 'hong', lampOn = LIGHTS[0];
 const setMood = (b, m) => { b.dataset.mood = m; if (!still.matches) b.firstChild.animate([{ transform: 'none' }, { transform: 'scale(1.05,.93)', offset: .2 }, { transform: 'translateY(-7%) scale(.97,1.04) rotate(-2deg)', offset: .5 }, { transform: 'scale(1.03,.96)', offset: .8 }, { transform: 'none' }], { duration: 620, easing: 'ease-out' }); };
 /* Gọi trong motion(), sau khi danh sách chuyển động đã làm trống */
 let ptr = null;
 function bots() {
-  const all = [...document.querySelectorAll('.bot')]; if (!all.length) return;
+  const all = [...document.querySelectorAll('.bot,.gigi:not(.nw-g)')]; if (!all.length) return;
   if (!still.matches) all.forEach((b, i) => {
-    const f = b.querySelector('.face'), at = k => () => {
+    const f = b.querySelector('.face,.gigi-s'), at = k => () => {
       const r = b.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || !r.width) return null; if (!ptr) return k ? .15 : -.5;
       const x = ptr[0] - r.left - r.width / 2, y = ptr[1] - r.top - r.height * .65, d = Math.hypot(x, y) || 1; return (k ? y : x) / d * Math.min(1, d / 260);
     };
-    follow(at(0), v => f.style.setProperty('--ex', (v * 5.6).toFixed(2) + 'px'), 8 - i, .004); follow(at(1), v => f.style.setProperty('--ey', (v * 5).toFixed(2) + 'px'), 8 - i, .004);
+    follow(at(0), v => f.style.setProperty('--ex', (v * 5.6).toFixed(2) + 'px'), Math.max(5, 8 - i), .004); follow(at(1), v => f.style.setProperty('--ey', (v * 5).toFixed(2) + 'px'), Math.max(5, 8 - i), .004);
   });
-  const rs = $('.rs'); let was = -1;
-  const pick = () => rs.querySelectorAll('.bot').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.bot === pickBot)); });
-  pick();
-  if (pinOn()) {
-    rs.classList.add('live');
-    follow(() => { const b = rs.getBoundingClientRect(); return clamp1(-b.top / (b.height - innerHeight)); }, v => {
-      const s = v < .22 ? 0 : v < .48 ? 1 : v < .74 ? 2 : 3; rs.style.setProperty('--v', v.toFixed(4)); if (s === was) return; was = s; rs.dataset.s = s;
-      rs.querySelectorAll('.bot').forEach((b, i) => { b.dataset.mood = s === 3 ? (b.dataset.bot === pickBot ? 'happy' : 'look') : [s ? 'happy' : 'thirst', 'wink', 'sleep'][i]; b.tabIndex = s === 3 ? 0 : -1; });
-      rs.querySelectorAll('.x3 .btn').forEach(b => { b.tabIndex = s === 3 ? 0 : -1; });
-    }, 14);
-  } else { rs.dataset.s = 3; rs.classList.remove('live'); }
+  const rs = $('.rs'); if (rs) rs.querySelectorAll('.bot').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.bot === pickBot)); if (watered) b.dataset.mood = b.dataset.bot === pickBot ? 'happy' : 'look'; });
 }
 document.addEventListener('pointermove', e => { ptr = [e.clientX, e.clientY]; if (document.querySelector('.bot')) wake(); }, { passive: true });
 document.addEventListener('pointerdown', e => { ptr = [e.clientX, e.clientY]; if (document.querySelector('.bot')) wake(); }, { passive: true });
 
 const BOTACT = {
-  poke: b => { let m; do m = MOODS[Math.random() * MOODS.length | 0]; while (m === b.dataset.mood); setMood(b, m); },
-  water: () => {
-    const box = $('.bh-b'), l = [...box.querySelectorAll('.bot')].reverse(); clearTimeout(moodT);
+  poke: b => { let m; const all = b.classList.contains('gigi') ? MOODS.filter(x => x !== 'thirst') : MOODS; do m = all[Math.random() * all.length | 0]; while (m === b.dataset.mood); setMood(b, m); },
+  water: b => {
+    const box = b.closest('.rs')?.querySelector('.rs-b') || $('.bh-b'), l = [...box.querySelectorAll('.bot')].reverse(); clearTimeout(moodT); watered = true;
     if (!still.matches) { const r = document.createElement('span'); r.className = 'rain'; r.innerHTML = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${((i * 53) % 90) / 100}s"></i>`).join(''); box.append(r); setTimeout(() => r.remove(), 2200); }
     l.forEach((b, i) => setTimeout(() => setMood(b, 'happy'), still.matches ? 0 : 500 + i * 180));
-    moodT = setTimeout(() => l.forEach((b, i) => { b.dataset.mood = ['look', 'wink', 'look'][i]; }), 5200);
   },
   pickbot: b => { pickBot = b.dataset.bot; b.parentNode.querySelectorAll('.bot').forEach(x => { x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.dataset.mood = 'look'; }); setMood(b, 'happy'); },
   botadd: b => { const f = document.querySelector(`.rs .b-${pickBot} img`), r = f.getBoundingClientRect(), n = addCart({ id: 'chau-cay-robot', c: BOTS[pickBot][0], o: '', mode: 'le', qty: 1 }), node = f.cloneNode(); render(); added(n); if (n) { fly({ node, r }); doneBtn(b); } },
@@ -175,6 +157,17 @@ function intro() {
   // 5. Mặt robot thu nhỏ mờ dần, nền tối tan vào ảnh bìa cùng màu, thanh đầu trang và tiêu đề hiện lên
   function leave(fast) {
     if (over) return; over = true; clearTimeout(T); SKIP.forEach(k => removeEventListener(k, skip, true));
+    const hero = $('.bh-g .gigi'), svg = o.querySelector('.in-s');
+    if (hero && fast !== true) { // quả táo bay về đúng chỗ linh vật ở ảnh bìa
+      root.classList.add('land'); const a = o.querySelector('.ti').getBoundingClientRect(), b = hero.querySelector('.g-b').getBoundingClientRect(), s = svg.getBoundingClientRect();
+      if (b.bottom > 80 && b.top < innerHeight * .9 && b.width) {
+        svg.style.transformOrigin = `${a.left + a.width / 2 - s.left}px ${a.top + a.height / 2 - s.top}px`; root.classList.remove('intro'); an($('.bar'), [{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], 500, 0, out, 'none');
+        an(o, [{ backgroundColor: '#0d0d0e' }, { backgroundColor: 'rgba(13,13,14,0)' }], 480, 0, 'linear');
+        an(svg, [{ transform: 'none' }, { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${b.width / a.width})` }], 720, 0, 'cubic-bezier(.6,0,.2,1)').onfinish = () => { root.classList.add('landed'); root.classList.remove('land'); o.remove(); setMood(hero, 'happy'); };
+        return;
+      }
+      root.classList.remove('land');
+    }
     const ms = fast === true ? 120 : 260; an(o.querySelector('.in-w'), [{ transform: 'none', opacity: 1 }, { transform: 'scale(.5)', opacity: 0 }], ms, 0, 'cubic-bezier(.5,0,.8,.5)');
     setTimeout(() => { root.classList.remove('intro'); an($('.bar'), [{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], 500, 0, out, 'none'); an(o, [{ opacity: 1 }, { opacity: 0 }], fast === true ? 140 : 260, 0, 'linear').onfinish = () => o.remove(); }, ms);
   }

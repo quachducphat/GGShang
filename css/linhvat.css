@@ -1,0 +1,37 @@
+/* Linh vật Gigi: quả táo đỏ máy móc. Lá trắng có viền đen nên nền sáng hay tối đều rõ */
+.gigi{display:block;aspect-ratio:116/122;padding:0;border:0;background:none}.gigi .bot-i{transform-origin:50% 95%}.gigi-s{--ex:0px;--ey:0px;display:block;width:100%;height:auto;overflow:visible}.gigi.bot::after{inset:12% 16% 4%}
+.gigi-s path{fill:none;stroke-linecap:round;stroke-linejoin:round}.g-sh{fill:#000;opacity:.2}
+.g-f path{stroke:#6a6b73;stroke-width:5}.g-f rect,.g-k{fill:#1b1b1e;stroke:#fff;stroke-width:1.4}
+.g-a path{stroke:#8b8c95;stroke-width:4.5}.g-h{fill:#1b1b1e;stroke:#fff;stroke-width:1.4}
+.g-n path{stroke:#6a6b73;stroke-width:3}.g-n circle{fill:#ff3b47;stroke:#fff;stroke-width:1.4}
+.gigi-s .g-lf path{fill:#fff;stroke:#1b1b1e;stroke-width:1.8}.g-b{stroke:#fff;stroke-width:1.4}.g-hi{stroke:#fff;stroke-width:3;opacity:.4}.g-d circle{fill:#7d0710}.g-d path{stroke:#7d0710;stroke-width:2;stroke-dasharray:.1 4}
+.g-w{fill:#fff}.g-p{transform:translate(var(--ex),var(--ey))}.g-p rect{fill:#0d0d0e}.g-p circle{fill:#fff}.g-l,.g-z{stroke:#fff;stroke-width:5}.gigi-s .g-z{stroke:#fff;stroke-width:2.6;filter:drop-shadow(0 0 1px #000)}
+.g-v rect{fill:#ffc95e;stroke:#fff3d6;stroke-width:1.4}.g-v path{stroke:#b30c17;stroke-width:1.6}.g-v circle{fill:#c40d19}
+.g-m{opacity:0;transition:opacity .12s}[data-mood=look] .g-m.gm-look,[data-mood=happy] .g-m.gm-happy,[data-mood=wink] .g-m.gm-wink,[data-mood=sleep] .g-m.gm-sleep{opacity:1}
+.g-a,.g-lf,.g-n,.g-t,.g-f{transform-box:view-box}.a1{transform-origin:1px 42px}.a2{transform-origin:63px 42px}.g-lf,.g-n{transform-origin:32px 4px}.g-t{transform-origin:32px 80px}.g-e{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+.g-e{animation:blink 4.6s infinite}.g-n{animation:g-n 3.2s ease-in-out infinite}@keyframes g-n{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+.g-n circle{animation:g-led 1.6s ease-in-out infinite}@keyframes g-led{50%{fill:#ffc46b}}
+.g-lf{animation:g-lf 3.6s ease-in-out infinite}.g-lf.l1{animation-delay:-1.7s}@keyframes g-lf{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(5deg)}}
+.g-t{animation:g-t 2.6s ease-in-out infinite}@keyframes g-t{50%{transform:translateY(1.6px) scaleY(.985)}}
+.g-a{transition:transform .5s}[data-mood=happy] .a2,[data-mood=wink] .a2{animation:g-wave .7s ease-in-out infinite alternate}[data-mood=happy] .a1{animation:g-wave .9s ease-in-out infinite alternate-reverse}@keyframes g-wave{from{transform:rotate(-12deg)}to{transform:rotate(16deg)}}
+[data-mood=sleep] .a2{transform:rotate(70deg)}[data-mood=sleep] .g-z{animation:zz 2.6s ease-in-out infinite}
+.gigi[data-mood=sleep] .bot-i{animation:none}}
+
+/* Gigi ở từng chỗ: mỗi màn hình chỉ thêm một con nhỏ, chạy một lần rồi đứng yên chớp mắt */
+.em-g{width:128px;margin:0 auto 18px}
+.sbar{position:relative}.sbar p{padding-right:0}.sbar:has(.sb-w)>i{margin-top:38px}.sb-w{position:absolute;left:0;right:34px;bottom:4px;height:0;pointer-events:none;transform:translateX(calc(var(--k)*100%))}.sb-g{position:absolute;left:0;bottom:-3px;width:34px}.sb-g .g-sh{display:none}
+.ask-g{width:112px;margin-top:22px}
+.buy{position:relative}.buy>.buy-g{position:absolute;z-index:-2;right:26px;bottom:calc(100% - 30px);width:84px}.buy-g .g-sh,.buy-g .g-f{display:none}
+.pd,.pd .buy{isolation:auto}.buy::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#fff}.buy{background:none!important;isolation:isolate!important}
+.prog li{position:relative}.prog{padding-top:62px!important}.pg-g{position:absolute;right:6px;bottom:100%;width:48px;margin-bottom:0}.pg-g .g-sh{display:none}
+.ok-g{width:104px;flex:none;margin-block:-8px}.okb:has(.ok-g)>.ic{width:40px;height:40px;padding:9px}
+.dr-g{width:92px;margin:18px auto 0}
+.duck .rd-m{translate:0 30%;transition:translate .45s cubic-bezier(.5,0,.2,1)}.duck:hover .rd-m{translate:0 0}
+@media(max-width:860px){.ask-l{display:flex;align-items:end;justify-content:space-between}.ask-g{width:70px;margin:0 6px -8px 0}.pg-g{width:40px}.prog{padding-top:54px!important}.em-g{width:108px}.ok-g{width:78px}.buy>.buy-g{width:72px}}
+@media(prefers-reduced-motion:no-preference){
+.em-g,.ok-g,.pg-g,.dr-g{animation:g-in .7s .15s cubic-bezier(.3,1.6,.5,1) backwards}@keyframes g-in{from{opacity:0;transform:translateY(40px) scale(.7)}}
+.buy-g{animation:g-peek .8s .9s cubic-bezier(.3,1.5,.5,1) backwards}@keyframes g-peek{from{transform:translateY(75%)}}
+.sb-w{animation:g-walk 1.1s .15s cubic-bezier(.3,.7,.3,1) backwards}@keyframes g-walk{from{transform:none}}
+.sb-w .g-f,.pg-g .g-f{animation:g-step .3s ease-in-out 4 alternate}.sb-w .f2,.pg-g .f2{animation-delay:.15s}@keyframes g-step{to{transform:translateY(-6px)}}}
+@media(prefers-reduced-motion:reduce){.duck .rd-m{transition:none}}#ride.duck{clip-path:inset(-240px -240px 2px -240px)}
