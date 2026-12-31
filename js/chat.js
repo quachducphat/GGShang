@@ -75,7 +75,7 @@ const hello = () => { const p = nowP(), n = route().name; return n === 'nhap-han
   : p ? { t: L(`Con chào cô chú ạ! Cô chú đang xem <b>${esc(p.name)}</b>, muốn hỏi gì con kể cho nghe.`, `Hi! You are looking at <b>${esc(p.name)}</b>. What would you like to know?`), c: quick('price', 'box', 'use', 'ship') }
   : { t: L('Con chào cô chú ạ, con là GiGi. Cô chú đang tìm món gì, hay để con gợi ý cho?', 'Hi, I am GiGi. What are you looking for? I can suggest something.'), c: quick('find', 'tet', 'ship', 'code', 'imp') }; };
 
-const bubble = (m, last) => m.me ? `<li class="me"><p>${esc(m.t)}</p></li>` : `<li><div class="ch-t">${m.t}</div>${m.p?.length ? `<ul class="ch-p">${m.p.map(byId).filter(Boolean).map(p => `<li><a href="${purl(p)}"><img src="${p.imgs[0]}" width="160" height="160" alt=""><span><b>${esc(p.name)}</b><em>${money(cutPrice(p.price))} <s>${money(p.price)}</s></em></span></a></li>`).join('')}</ul>` : ''}${m.more ? `<a class="ch-m" href="${m.more}">${L('Xem thêm món như vầy', 'See more like these')}</a>` : ''}${last && m.c?.length ? `<div class="ch-c">${m.c.map(x => `<button data-act="chatq" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}</li>`;
+const bubble = (m, last) => m.me ? `<li class="me"><p>${esc(m.t)}</p></li>` : `<li><div class="ch-t">${m.t}</div>${m.p?.length ? `<ul class="ch-p">${m.p.map(byId).filter(Boolean).map(p => `<li><a href="${purl(p)}"><img src="${nho(p.imgs[0])}" width="160" height="160" alt=""><span><b>${esc(p.name)}</b><em>${money(cutPrice(p.price))} <s>${money(p.price)}</s></em></span></a></li>`).join('')}</ul>` : ''}${m.more ? `<a class="ch-m" href="${m.more}">${L('Xem thêm món như vầy', 'See more like these')}</a>` : ''}${last && m.c?.length ? `<div class="ch-c">${m.c.map(x => `<button data-act="chatq" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}</li>`;
 function drawChat() {
   const l = $('#chat .ch-l'); if (!l) return;
   l.innerHTML = chatLog.map((m, i) => bubble(m, i === chatLog.length - 1 && !chatBusy)).join('') + (chatBusy ? '<li class="wait"><div class="ch-t"><i></i><i></i><i></i></div></li>' : ''); const e = l.lastElementChild; if (e) l.scrollTop = e.offsetHeight > l.clientHeight ? e.offsetTop - 12 : l.scrollHeight;
@@ -98,15 +98,15 @@ function chatInit() {
   c.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeChat(); } });
   c.addEventListener('click', e => { if (e.target.closest('a') && phone.matches) closeChat(false); });
   const show = () => { const off = ['thanh-toan'].includes(route().name); b.classList.toggle('off', off); b.classList.toggle('wait', !route().name && scrollY < innerHeight * .5); // ở ảnh bìa đã có nút Hỏi GiGi, nút nổi mà hiện nữa thì che danh mục
-    if (off && chatOn) closeChat(false); }; addEventListener('hashchange', show); addEventListener('scroll', show, { passive: true }); show();
+    if (off && chatOn) closeChat(false); }; addEventListener('hashchange', show); let w = 0; addEventListener('scroll', () => { w ||= setTimeout(() => { w = 0; show(); }, 160); }, { passive: true }); show();
   if (chatOn && !b.classList.contains('off')) { showChat(); drawChat(); }
 }
 Object.assign(BOTACT, { chat: () => chatOn ? closeChat() : openChat(), chatx: () => closeChat(), chatq: b => sendChat(b.dataset.q) });
 
-/* Hiệu ứng riêng của từng món lần lượt chạy ở những thẻ đang thấy trên màn hình, mỗi lúc một món cho khỏi rối */
+/* Bốn ô gợi ý cạnh chậu robot: hiệu ứng lần lượt chạy từng ô một cho khỏi rối */
 let fxAt = -1;
 setInterval(() => {
-  if (document.hidden || still.matches || document.documentElement.classList.contains('gated')) return; document.querySelectorAll('.card.fxon').forEach(e => e.classList.remove('fxon'));
-  const l = [...document.querySelectorAll('.card.in')].filter(e => { const r = e.getBoundingClientRect(); return r.top > -60 && r.top + r.width < innerHeight + 60 && r.left > -20 && r.right < innerWidth + 20 && e.querySelector('.fx'); }); if (!l.length) return;
+  if (document.hidden || still.matches || document.documentElement.classList.contains('gated')) return; document.querySelectorAll('.fxon').forEach(e => e.classList.remove('fxon'));
+  const l = [...document.querySelectorAll('.pk-i')].filter(e => { const r = e.getBoundingClientRect(); return r.top > -60 && r.top + r.width < innerHeight + 60 && r.left > -20 && r.right < innerWidth + 20 && e.querySelector('.fx'); }); if (!l.length) return;
   fxAt = (fxAt + 1) % l.length; l[fxAt].classList.add('fxon');
 }, 2600);

@@ -42,7 +42,7 @@ function render() {
   if (moved) { const sameList = name === 'tim' && lastHash?.startsWith('#/tim') && key; lastHash = location.hash; if (!sameList) { clearTimeout(scrollT); scrollTo(0, history.state?.y || 0); if (!key) $('#main').focus({ preventScroll: true }); } }
   else document.querySelectorAll('.row,.t5,.sn ul,.look').forEach((e, i) => { e.scrollLeft = rowPos[i] || 0; });
   if (moved && name === 'sp') counts($('.buy'));
-  titles($('#main')); lightUp(); plainForms(); buyBar(); drive(); rideCheck(); motion(); sand(); touchShow();
+  titles($('#main')); lightUp(); restOff(); plainForms(); buyBar(); drive(); rideCheck(); motion(); touchShow();
   if (key && fTop && $('.filters')) $('.filters').scrollTop = fTop;
   if (key) document.querySelector(`[data-k="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
 }
@@ -85,7 +85,7 @@ function buyBar() {
 /* Chuyển động: ảnh bay vào giỏ, đèn sáng khi cuộn tới. Tắt hết nếu máy khách chọn giảm chuyển động. */
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const photoOf = b => {
-  const box = b.closest('.card,.t5-i,.combo') || $('.pd .big') || (b.closest('.lamp') ? $('.lamp') : $('.t5-i'));
+  const box = b.closest('.card,.t5-i,.pk-i,.combo') || $('.pd .big') || $('.t5-i');
   const img = box && box.querySelector('img,svg'); return img && { node: img.cloneNode(true), r: img.getBoundingClientRect() };
 };
 function fly(from) {
@@ -99,7 +99,7 @@ function fly(from) {
 }
 /* Thẻ hàng, đèn Tết, dải vừa xem: cuộn tới thì mới chạy, mỗi thứ một lần */
 const litOnce = new Set();
-const viewIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { viewIO.unobserve(e.target); e.target.classList.add('in'); if (e.target.matches('.card,.duo,.tet')) counts(e.target.matches('.tet') ? e.target.querySelector('.t5-i.on') : e.target); const k = e.target.dataset.v1; if (k) { litOnce.add(k); if (k === 'tet') { const r = e.target.getBoundingClientRect(); setTimeout(() => { burst(innerWidth * .16, Math.max(120, r.top + 130), 22, 130); burst(innerWidth * .84, Math.max(150, r.top + 160), 22, 130); }, 700); } } } }), { threshold: .12 }) : null;
+const viewIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { viewIO.unobserve(e.target); e.target.classList.add('in'); if (e.target.matches('.card,.duo')) counts(e.target); const k = e.target.dataset.v1; if (k) litOnce.add(k); } }), { threshold: .12 }) : null;
 function lightUp() {
   viewIO?.disconnect();
   [['.tet', 'tet'], ['.sn', 'sn'], ['.duo', 'duo'], ['.look', 'look'], ['.card', '']].forEach(([s, k]) => document.querySelectorAll(s).forEach(e => { if (k) e.dataset.v1 = k; if (k && litOnce.has(k)) e.classList.add('in', 'was'); else if (!viewIO || still.matches) e.classList.add('in'); else viewIO.observe(e); }));
@@ -113,27 +113,49 @@ function drive() {
   driving = 0; const r = $('.route'); if (!r) return;
   const b = r.getBoundingClientRect(), v = innerHeight, li = [...r.querySelectorAll('li')];
   const p = still.matches ? 1 : Math.min(1, Math.max(0, phone.matches ? (v * .6 - b.top) / b.height : (v * .85 - b.top) / (v * .5)));
-  r.style.setProperty('--p', p.toFixed(4));
+  if (r.dataset.p === p.toFixed(4)) return; r.dataset.p = p.toFixed(4); r.style.setProperty('--p', p.toFixed(4));
   li.forEach(e => e.classList.toggle('on', p > 0 && p >= (phone.matches ? e.offsetTop / b.height : e.offsetLeft / b.width) - .01));
 }
-const askDrive = () => { driving ||= requestAnimationFrame(drive); };
+let routeSeen = false, routeIO = null;
+const askDrive = () => { if (routeSeen) driving ||= requestAnimationFrame(drive); };
+/* Phần nào ra khỏi màn hình thì hình động ở phần đó nghỉ, máy chỉ lo phần khách đang xem */
+const restIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('zz', !e.isIntersecting)), { rootMargin: '-70px 0px 0px' }) : null; // bớt 70px vì thanh đầu trang che chỗ đó
+function restOff() {
+  restIO?.disconnect(); if (restIO) document.querySelectorAll('#main>*,#main .end>*,#main .grid .card,#footer').forEach(e => restIO.observe(e));
+  routeIO?.disconnect(); const r = $('.route'); routeSeen = !!r && !('IntersectionObserver' in window); if (r && 'IntersectionObserver' in window) { routeIO = new IntersectionObserver(([e]) => { routeSeen = e.isIntersecting; drive(); }, { rootMargin: '60px 0px' }); routeIO.observe(r); }
+}
 addEventListener('scroll', askDrive, { passive: true }); addEventListener('resize', askDrive);
 
-/* Rê chuột vào thẻ: tải ảnh thứ hai lúc cần rồi CSS chuyển ảnh. */
 const mouse = matchMedia('(hover: hover) and (min-width: 861px)');
-document.addEventListener('pointerover', e => {
-  const c = mouse.matches && e.pointerType === 'mouse' && e.target.closest('.card'); if (!c || c.dataset.alt) return;
-  altPic(c);
-});
-function altPic(c) {
-  const box = c.querySelector('.shot.photo'), p = box && byId(c.querySelector('.wish').dataset.id), src = p && p.imgs[(p.cimg?.[p.colors[0]] || 0) === 1 ? 0 : 1]; if (!src) return;
-  c.dataset.alt = 1;
-  const im = new Image(640, 640); im.alt = ''; im.className = 'alt'; im.src = src;
-  im.decode().then(() => { box.append(im); im.offsetWidth; im.classList.add('on'); }, () => {});
+/* Rê chuột vào ảnh trong thẻ hàng: các ảnh khác của món đó hiện lần lượt, rời ra thì về lại ảnh đầu.
+   Chuột dừng lại một chút mới chạy, lướt ngang thì thôi. Tới lượt ảnh nào mới tải ảnh đó. */
+let turn = null;
+function turnEnd() {
+  if (!turn) return; const { box, t } = turn; turn = null; clearTimeout(t); box.querySelector('.tn')?.remove();
+  box.querySelectorAll('.alt').forEach(im => { im.animate({ opacity: 0 }, { duration: 220, easing: 'ease-out', fill: 'forwards' }).onfinish = () => im.remove(); });
 }
-
+function turnGo(box) {
+  const l = byId(box.closest('.card').querySelector('.wish').dataset.id).imgs; if (l.length < 2) return;
+  const me = turn = { box, t: 0 }, on = () => turn === me && box.isConnected;
+  const wait = (i, ms) => {
+    const im = new Image(640, 640); im.alt = ''; im.className = 'alt'; im.src = nho(l[i]);
+    me.t = setTimeout(() => im.decode().catch(() => { im.src = l[i]; return im.decode(); }).then(() => show(i, im), () => { if (on()) wait((i + 1) % l.length, 1300); }), ms);
+  };
+  const show = (i, im) => {
+    if (!on()) return; const old = [...box.querySelectorAll('.alt')], bar = box.querySelector('.tn') || box.appendChild(Object.assign(document.createElement('span'), { className: 'tn', innerHTML: '<i></i>'.repeat(l.length) }));
+    box.append(im); im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-in-out' }).onfinish = () => old.forEach(x => x.remove());
+    [...bar.children].forEach((x, k) => x.classList.toggle('on', k === i)); wait((i + 1) % l.length, 1300);
+  };
+  me.t = setTimeout(() => { if (on()) wait(1, 140); }, 200);
+}
+document.addEventListener('pointerover', e => {
+  const a = e.pointerType === 'mouse' && mouse.matches && !still.matches && e.target.closest?.('.card>a:first-child,.card>.wish'), box = a ? a.parentNode.querySelector('.shot.photo') : null;
+  if (box !== (turn?.box || null)) { turnEnd(); if (box) turnGo(box); }
+});
+document.documentElement.addEventListener('pointerleave', turnEnd);
+addEventListener('error', e => { const m = e.target.tagName === 'IMG' && e.target.getAttribute('src')?.match(/^(.*sp\/)nho\/(.+)\.webp$/); if (m) e.target.src = m[1] + m[2] + '.jpg'; }, true);
 /* Điện thoại không có rê chuột nên trang tự diễn theo tay vuốt:
-   đèn sáng khi vuốt tới, thẻ giữa màn hình tự đổi sang ảnh thứ hai, ảnh sản phẩm vuốt ngang được */
+   đèn sáng khi vuốt tới, thẻ giữa màn hình thì nút mua đỏ lên, ảnh sản phẩm vuốt ngang được */
 let showIO = [];
 function touchShow() {
   showIO.forEach(o => o.disconnect()); showIO = []; if (!phone.matches || !('IntersectionObserver' in window)) return;
@@ -143,7 +165,7 @@ function touchShow() {
     const pick = () => { raf = 0; if (!phone.matches || !b.isConnected) return; const end = b.scrollLeft + b.clientWidth >= b.scrollWidth - 4, x = b.scrollLeft + l[0].offsetLeft, i = end ? l.length - 1 : l.reduce((m, e, k) => Math.abs(e.offsetLeft - x) < Math.abs(l[m].offsetLeft - x) ? k : m, 0); if (i === at) return; at = i; on(i, l); if (dots?.matches('.pips')) [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i)); };
     b.addEventListener('scroll', () => { raf ||= requestAnimationFrame(pick); }, { passive: true }); pick(); };
   deck('.t5', (i, l) => { openTet(i); l.forEach((e, k) => e.classList.toggle('on', k === i)); }); deck('.look', (i, l) => l.forEach((e, j) => e.classList.toggle('act', j === i)));
-  if (!still.matches) watch(document.querySelectorAll('.card'), { rootMargin: '-34% 0px -30%', threshold: 0 }, e => { const c = e.target, r = e.boundingClientRect; if (e.isIntersecting && r.left > -r.width * .3 && r.right < innerWidth + r.width * .3) { if (!c.dataset.alt) altPic(c); c.classList.add('live'); } else c.classList.remove('live'); });
+  if (!still.matches) watch(document.querySelectorAll('.card'), { rootMargin: '-34% 0px -30%', threshold: 0 }, e => { const c = e.target, r = e.boundingClientRect; if (e.isIntersecting && r.left > -r.width * .3 && r.right < innerWidth + r.width * .3) c.classList.add('live'); else c.classList.remove('live'); });
 }
 let sw = null;
 document.addEventListener('touchstart', e => { const g = e.target.closest?.('.gal .big'); sw = g && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
@@ -182,13 +204,28 @@ document.addEventListener('keydown', e => {
   const b = e.target.closest?.('.tab-l button'); if (!b || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return; e.preventDefault();
   const l = [...b.parentNode.children], n = l[(l.indexOf(b) + (e.key === 'ArrowRight' ? 1 : -1) + l.length) % l.length]; openTab(n.dataset.v); n.focus();
 });
-/* Đèn Tết: rê chuột, bấm hoặc Tab tới tấm nào thì tấm đó mở */
-function openTet(i) { if (i === tetAt) return; tetAt = i; counts(document.querySelectorAll('.t5-i')[i]); document.querySelectorAll('.t5-i').forEach((e, j) => { e.classList.toggle('on', j === i); e.querySelector('.t5-o').setAttribute('aria-expanded', String(j === i)); }); }
-let tetT; document.addEventListener('pointerover', e => { const c = e.pointerType === 'mouse' && mouse.matches && e.target.closest('.t5-i:not(.on)'); clearTimeout(tetT); if (c) tetT = setTimeout(() => openTet([...c.parentNode.children].indexOf(c)), 90); });
+/* Đèn Tết: rê chuột hoặc bấm tới tấm nào thì tấm đó mở.
+   Vị trí mới đặt xong ngay một lần, rồi các lớp ảnh trượt từ chỗ cũ sang chỗ mới. Trượt thì card đồ họa lo, không phải tính lại bố cục từng khung hình.
+   Đổi ý giữa chừng thì tất cả cùng trượt tiếp từ chỗ đang đứng, khe giữa các tấm luôn đều nhau. */
+let tetRun = [], tetT = 0, tetGo = -1;
+function openTet(i) {
+  if (i === tetAt) return; tetAt = i;
+  const box = $('.t5'), l = [...box.children], m = phone.matches || still.matches ? [] : l.flatMap(e => [e, e.querySelector('.t5-w'), e.querySelector('.t5-w img')]);
+  const spots = () => { const x = m.map(e => e.getBoundingClientRect().left); return x.map((v, k) => k % 3 ? v - x[k - 1] : v); }, from = spots();
+  tetRun.forEach(a => a.cancel()); box.style.setProperty('--a', i);
+  l.forEach((e, j) => { e.classList.toggle('on', j === i); e.querySelector('.t5-o').setAttribute('aria-expanded', String(j === i)); });
+  const to = spots();
+  tetRun = m.flatMap((e, k) => Math.abs(from[k] - to[k]) > .5 ? e.animate([{ transform: `translateX(${from[k] - to[k]}px)` }, { transform: 'none' }], { duration: 660, easing: 'cubic-bezier(.45,.05,.15,1)' }) : []);
+}
+/* Chỉ mở khi khách thật sự đưa chuột tới, lướt trang ngang qua thì không mở */
+document.addEventListener('pointermove', e => {
+  const c = e.pointerType === 'mouse' && mouse.matches && e.target.closest?.('.t5-i:not(.on)'), i = c ? [...c.parentNode.children].indexOf(c) : -1;
+  if (i === tetGo) return; tetGo = i; clearTimeout(tetT); if (c) tetT = setTimeout(() => { tetGo = -1; openTet(i); }, 120);
+}, { passive: true });
 const ACT = {
   skip: () => { $('#main').focus(); $('#main').scrollIntoView(); },
   top: () => scrollTo({ top: 0, behavior: 'smooth' }), close: () => $('#dlg').close(),
-  menu: () => openDlg(`<h2>${L('Danh mục chính', 'Main categories')}</h2><a class="btn dr-all" href="#/tim">${L('Tất cả sản phẩm', 'All products')}</a><div class="dr-t">${[tetOn() && [tetLink(), L('Đèn Tết', 'Tết lights'), byId(TET.main[0]).imgs[0]], ...KEYS.map(([id, t]) => [purl(byId(id)), t, byId(id).imgs[0]])].filter(Boolean).map(([h, t, im], i) => `<a href="${h}" style="--i:${i}"><img src="${im}" width="800" height="800" alt=""><b>${t}</b></a>`).join('')}</div>${Object.entries(CATS).map(([k, c]) => `<h3><a href="${link('tim', { cat: k })}">${tr(c.name)}</a></h3>${c.subs.map(s => `<a href="${link('tim', { cat: k, sub: s })}">${tr(s)}</a>`).join('')}`).join('')}${AU ? '' : `<a class="dr-i" href="#/nhap-hang">${icon('truck')}<span><b>${L('Nhập hàng Trung Quốc', 'Import from China')}</b><small>${L('Dịch vụ riêng, gửi link là có báo giá', 'A separate service, by quote')}</small></span></a>`}<h3>${L('Của cô chú', 'Your account')}</h3><a href="#/yeu-thich">${L('Yêu thích', 'Wishlist')}</a><a href="#/don-hang">${L('Theo dõi đơn hàng', 'Track orders')}</a><button class="lk" data-act="addr">${L('Địa chỉ giao hàng', 'Delivery address')}</button><a href="#/gioi-thieu">${L('Giới thiệu', 'About us')}</a>${gigiPic('wink', 'dr-g')}`, 'drawer'),
+  menu: () => openDlg(`<h2>${L('Danh mục sản phẩm', 'Shop by category')}</h2><a class="btn dr-all" href="#/tim">${L('Tất cả sản phẩm', 'All products')}</a><div class="dr-t">${[tetOn() && [tetLink(), L('Đèn Tết', 'Tết lights'), byId(TET.main[0]).imgs[0]], ...KEYS.map(([id, t]) => [purl(byId(id)), t, byId(id).imgs[0]])].filter(Boolean).map(([h, t, im], i) => `<a href="${h}" style="--i:${i}"><img src="${im}" width="800" height="800" alt=""><b>${t}</b></a>`).join('')}</div>${Object.entries(CATS).map(([k, c]) => { const l = PRODUCTS.filter(p => p.cat === k), im = byId(catPic[k]?.[0]) || l[0]; return l.length ? `<section class="dr-c"><h3><a href="${link('tim', { cat: k })}"><img src="${nho(im.imgs[0])}" width="160" height="160" alt=""><span>${tr(c.name)}<small>${l.length} ${L('món', l.length > 1 ? 'items' : 'item')}</small></span>${icon('right')}</a></h3><ul>${c.subs.filter(s => l.some(p => p.sub === s)).map(s => `<li><a href="${link('tim', { cat: k, sub: s })}">${tr(s)}</a></li>`).join('')}</ul></section>` : ''; }).join('')}${AU ? '' : `<a class="dr-i" href="#/nhap-hang">${icon('truck')}<span><b>${L('Nhập hàng Trung Quốc', 'Import from China')}</b><small>${L('Dịch vụ riêng, gửi link là có báo giá', 'A separate service, by quote')}</small></span></a>`}<h3>${L('Của cô chú', 'Your account')}</h3><a href="#/yeu-thich">${L('Yêu thích', 'Wishlist')}</a><a href="#/don-hang">${L('Theo dõi đơn hàng', 'Track orders')}</a><button class="lk" data-act="addr">${L('Địa chỉ giao hàng', 'Delivery address')}</button><a href="#/gioi-thieu">${L('Giới thiệu', 'About us')}</a>${gigiPic('wink', 'dr-g')}`, 'drawer'),
   find: b => { const on = $('.bar').classList.toggle('seek'); b.setAttribute('aria-expanded', on); if (on) $('.search input').focus(); },
   market: () => openDlg(`<h2>${L('Cô chú mua hàng từ đâu?', 'Where are you shopping from?')}</h2><div class="mk-g">${[['vn', 'Việt Nam', L('Giá đồng, giao toàn quốc', 'Prices in VND'), 'vi'], ['au', 'Australia', L('Giá đô la Úc, giao tới Úc', 'Prices in AUD, shipped to Australia'), 'en']].map(([k, t, d, l]) => `<button data-act="goto" data-mk="${k}" data-lg="${k === MK ? LG : l}" aria-pressed="${k === MK}"><span class="mk-f ${k}" aria-hidden="true">${k.toUpperCase()}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div><h3>${L('Ngôn ngữ', 'Language')}</h3><div class="chips">${[['vi', 'Tiếng Việt'], ['en', 'English']].map(([l, t]) => `<button data-act="goto" data-mk="${MK}" data-lg="${l}" aria-pressed="${l === LG}" lang="${l}">${t}</button>`).join('')}</div>`, 'mk-d'),
   goto: b => b.dataset.mk === MK && b.dataset.lg === LG ? $('#dlg').close() : goMarket(b.dataset.mk, b.dataset.lg),
@@ -199,6 +236,7 @@ const ACT = {
   mode: b => { if (sel.mode === b.dataset.v) return; sel.mode = b.dataset.v; sel.qty = sel.mode === 'si' ? byId(sel.id).moq : 1; render(); },
   pq: b => { setSelQty(sel.qty + +b.dataset.d * (sel.mode === 'si' ? 10 : 1)); render(); },
   add: b => { const f = photoOf(b), n = addCart(cur()); render(); added(n); if (n) { fly(f); doneBtn(b); } },
+  quickbuy: b => { const p = byId(b.dataset.id); if (p.opt) { location.hash = link('sp/' + p.id); return; } autoCode(); S.buy = { id: p.id, c: p.colors[0], o: '', mode: 'le', qty: 1 }; save(); location.hash = link('thanh-toan/1'); },
   buynow: () => { if (cur().mode === 'le') autoCode(); S.buy = cur(); save(); location.hash = link('thanh-toan/1'); },
   combo: b => { const f = photoOf(b), m = byId(b.dataset.id); const n = addCart({ ...cur(), mode: 'le', qty: 1 }) + addCart({ id: m.id, c: m.colors[0], o: '', mode: 'le', qty: 1 }); render(); added(n); if (n) { fly(f); doneBtn(b); } },
   jump: b => { const to = b.dataset.to; if (to === 'danh-gia') openTab(to); document.getElementById(to === 'danh-gia' ? 'chi-tiet' : to).scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }); },

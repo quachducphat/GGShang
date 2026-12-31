@@ -59,14 +59,16 @@ function say(t, mood = 'look', ms = 3400) {
   clearTimeout(sayT); sayT = setTimeout(() => { ride.classList.remove('talk'); ride.querySelector('.bot').dataset.mood = 'look'; }, ms);
 }
 const rideMax = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
+/* Kích thước chỉ đo lại vài lần mỗi giây, không đo ở từng khung hình */
+let rg = null; const rideGeo = () => { rg = { w: innerWidth, hi: rideHi(), lo: rideLo(), me: ride.offsetWidth, max: rideMax() }; };
 function rideDraw() {
-  const w = innerWidth, hi = rideHi(), lo = rideLo(), x = Math.max(lo, Math.min(hi - ride.offsetWidth, lo + rideAt * (hi - ride.offsetWidth - lo) + rideOffX)), b = ride.querySelector('.rd-m');
+  if (!rg) rideGeo(); const { w, hi, lo, me } = rg, x = Math.max(lo, Math.min(hi - me, lo + rideAt * (hi - me - lo) + rideOffX)), b = ride.querySelector('.rd-m');
   ride.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; ride.classList.toggle('flip', rideAt > .5);
-  ride.previousElementSibling.style.transform = `scaleX(${((x + ride.offsetWidth / 2) / w).toFixed(4)})`;
+  ride.previousElementSibling.style.transform = `scaleX(${((x + me / 2) / w).toFixed(4)})`;
   b.style.setProperty('--roll', (x * 7.5).toFixed(0) + 'deg'); b.style.setProperty('--lean', Math.max(-13, Math.min(13, rideV * 900)).toFixed(1) + 'deg');
 }
 function rideStep() {
-  rideRaf = 0; const to = Math.min(1, Math.max(0, scrollY / rideMax())), d = to - rideAt, was = rideAt;
+  rideRaf = 0; const to = Math.min(1, Math.max(0, scrollY / (rg ||= (rideGeo(), rg)).max)), d = to - rideAt, was = rideAt;
   rideAt = Math.abs(d) < .0004 || still.matches ? to : rideAt + d * .13; rideV = still.matches ? 0 : (rideAt - was) * .5 + rideV * .5; if (Math.abs(rideV) < .00005) rideV = 0;
   const o = rideTo - rideOffX; rideOffX = Math.abs(o) < .5 || still.matches ? rideTo : rideOffX + o * .1;
   rideDraw(); if (rideAt !== to || rideV || rideOffX !== rideTo) rideRaf = requestAnimationFrame(rideStep);
@@ -78,7 +80,7 @@ function rideCheck() {
   if (off) return; const b = ride.querySelector('.bot'); if (b.dataset.mood === 'sleep') b.dataset.mood = 'look';
   ride.classList.remove('duck'); rideTo = 0; clearTimeout(rideDuck); rideDuck = setTimeout(rideHide, 1100);
   clearTimeout(rideIdle); rideIdle = setTimeout(() => { if (!ride.classList.contains('talk')) b.dataset.mood = 'sleep'; }, 9000);
-  rideRaf ||= requestAnimationFrame(rideStep); if (!up) return;
+  rideGeo(); rideRaf ||= requestAnimationFrame(rideStep); if (!up) return;
   for (const e of document.querySelectorAll('[data-say]')) { const r = e.getBoundingClientRect(), k = route().name + e.dataset.say; if (r.top < innerHeight * .55 && r.bottom > innerHeight * .45 && !told.has(k)) { told.add(k); say(e.dataset.say, e.dataset.mo || 'look'); break; } }
 }
 /* Dừng tay mà GiGi đang che nút hay chữ bấm được thì nó đi sang chỗ trống gần nhất. Hết chỗ trống mới thụp xuống một chút */
@@ -97,7 +99,8 @@ function rideInit() {
   ride = document.createElement('div'); ride.id = 'ride'; ride.innerHTML = `<p class="rd-q" role="status"><span></span></p><button class="rd-x" data-act="rideoff" aria-label="${L('Cho GiGi nghỉ', 'Hide the robot')}">${icon('close')}</button><div class="rd-m">${gigi({ act: 'ridepoke', label: L('GiGi, chạm để trò chuyện', 'GiGi the robot, tap to chat') })}</div>`;
   document.body.append(line, ride); rideCheck();
 }
-addEventListener('scroll', rideCheck, { passive: true }); addEventListener('resize', rideCheck);
+let rideWait = 0;
+addEventListener('scroll', () => { if (!ride) return; if (!ride.hidden) rideRaf ||= requestAnimationFrame(rideStep); rideWait ||= setTimeout(() => { rideWait = 0; rideCheck(); }, 160); }, { passive: true }); addEventListener('resize', rideCheck);
 const rideToggle = on => { rideOff = !on; try { sessionStorage.setItem(RIDE_KEY, on ? '1' : '0'); } catch { /* chế độ riêng tư */ } rideCheck(); footer(); };
 
 Object.assign(BOTACT, {

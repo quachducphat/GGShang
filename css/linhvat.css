@@ -3,15 +3,16 @@
 .gigi-s path{fill:none;stroke-linecap:round;stroke-linejoin:round}.g-sh{fill:#000;opacity:.2}
 .g-f path{stroke:#6a6b73;stroke-width:5}.g-f rect,.g-k{fill:#1b1b1e;stroke:#fff;stroke-width:1.4}
 .g-a path{stroke:#8b8c95;stroke-width:4.5}.g-h{fill:#1b1b1e;stroke:#fff;stroke-width:1.4}
-.g-n path{stroke:#6a6b73;stroke-width:3}.g-n circle{fill:#ff3b47;stroke:#fff;stroke-width:1.4}
+.g-n path{stroke:#6a6b73;stroke-width:3}.g-n circle{fill:#ff3b47;stroke:#fff;stroke-width:1.4}.g-n .g-y{fill:#ffc46b;opacity:0}
 .gigi-s .g-lf path{fill:#fff;stroke:#1b1b1e;stroke-width:1.8}.g-b{stroke:#fff;stroke-width:1.4}.g-hi{stroke:#fff;stroke-width:3;opacity:.4}.g-d circle{fill:#7d0710}.g-d path{stroke:#7d0710;stroke-width:2;stroke-dasharray:.1 4}
 .g-w{fill:#fff}.g-p{transform:translate(var(--ex),var(--ey))}.g-p rect{fill:#0d0d0e}.g-p circle{fill:#fff}.g-l,.g-z{stroke:#fff;stroke-width:5}.gigi-s .g-z{stroke:#fff;stroke-width:2.6;filter:drop-shadow(0 0 1px #000)}
 .g-v rect{fill:#ffc95e;stroke:#fff3d6;stroke-width:1.4}.g-v path{stroke:#b30c17;stroke-width:1.6}.g-v circle{fill:#c40d19}
 .g-m{opacity:0;transition:opacity .12s}[data-mood=look] .g-m.gm-look,[data-mood=happy] .g-m.gm-happy,[data-mood=wink] .g-m.gm-wink,[data-mood=sleep] .g-m.gm-sleep{opacity:1}
 .g-a,.g-lf,.g-n,.g-t,.g-f{transform-box:view-box}.a1{transform-origin:1px 42px}.a2{transform-origin:63px 42px}.g-lf,.g-n{transform-origin:32px 4px}.g-t{transform-origin:32px 80px}.g-e{transform-box:fill-box;transform-origin:center}
 @media(prefers-reduced-motion:no-preference){
-.g-e{animation:blink 4.6s infinite}.g-n{animation:g-n 3.2s ease-in-out infinite}@keyframes g-n{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
-.g-n circle{animation:g-led 1.6s ease-in-out infinite}@keyframes g-led{50%{fill:#ffc46b}}
+.g-p{transition:transform .32s ease-out}.g-e{animation:blink 4.6s infinite}.g-n{animation:g-n 3.2s ease-in-out infinite}@keyframes g-n{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+/* Đèn trên đầu: hai chấm chồng nhau, chấm vàng hiện rồi mờ. Đổi màu trực tiếp thì máy phải vẽ lại GiGi ở từng khung hình */
+.g-y{animation:g-led 1.6s ease-in-out infinite}@keyframes g-led{50%{opacity:1}}
 .g-lf{animation:g-lf 3.6s ease-in-out infinite}.g-lf.l1{animation-delay:-1.7s}@keyframes g-lf{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(5deg)}}
 .g-t{animation:g-t 2.6s ease-in-out infinite}@keyframes g-t{50%{transform:translateY(1.6px) scaleY(.985)}}
 .g-a{transition:transform .5s}[data-mood=happy] .a2,[data-mood=wink] .a2{animation:g-wave .7s ease-in-out infinite alternate}[data-mood=happy] .a1{animation:g-wave .9s ease-in-out infinite alternate-reverse}@keyframes g-wave{from{transform:rotate(-12deg)}to{transform:rotate(16deg)}}
