@@ -27,12 +27,6 @@ const tetOn = () => TET.on && !AU && tetDays() > 0;
 const tetLink = () => '#/tim?' + new URLSearchParams({ cat: 'den-led', sub: 'Đèn Tết' });
 TET.name = L(TET.name, 'Tết, Lunar New Year');
 const tetBy = () => Date.now() < +new Date(TET.orderBy + 'T23:59:59+07:00') ? L('Đặt trước hết ', 'Order by ') + TET.orderBy.split('-').slice(1).reverse().map(Number).join('/') + L(' để nhận trước Tết', ' to receive it before Tết') : '';
-/* Giá mua cả bộ, dùng mã giảm nhiều nhất đang có */
-function tetSet() {
-  const full = TET.main.reduce((a, id) => a + byId(id).price, 0);
-  const [code, cut] = Object.entries(CONFIG.coupons).map(([k, c]) => [k, full >= (c.min || 0) ? Math.round(c.off(full)) : 0]).sort((a, b) => b[1] - a[1])[0];
-  return { full, code, now: full - cut, free: full >= CONFIG.freeShipFrom };
-}
 const lineKey = l => [l.id, l.c, l.o || '', l.mode].join('|');
 /* Tồn kho dùng chung cho mọi màu và phân loại của một sản phẩm. */
 function clampQty(l, qty, lines = S.cart) {
@@ -85,7 +79,7 @@ const codeRow = (p, k) => hasCode()
 /* Giá nơi khác bán cùng mẫu, lấy từ config.js, phải có link và ngày xem */
 const refOf = p => { const r = !AU && CONFIG.giaNoiKhac?.[p.id]; return r && r.noi && /^https:/.test(r.link) && r.gia > cutPrice(p.price) && Date.now() - new Date(r.ngay) < 30 * 864e5 ? { ...r, pct: Math.floor((1 - cutPrice(p.price) / r.gia) * 100) } : null; };
 const refRow = p => { const r = refOf(p); return r ? `<p class="rf">${esc(r.noi)} ${L('bán', 'sells it for')} <a href="${esc(r.link)}" target="_blank" rel="nofollow noopener">${money(r.gia)}</a> <span>(${L('xem ngày', 'checked')} ${r.ngay.split('-').slice(1).reverse().map(Number).join('/')})</span></p>` : ''; };
-/* Huy hiệu giảm giá: số phần trăm thật của từng món là chính, Gigi nhỏ ngồi trên mép thẻ */
+/* Huy hiệu giảm giá: số phần trăm thật của từng món là chính, GiGi nhỏ ngồi trên mép thẻ */
 const cutPct = n => Math.round((1 - cutPrice(n) / n) * 100); // món giá cao chạm mức giảm tối đa nên phần trăm thật nhỏ hơn 10
 const seal = (t, top = '') => `<span class="sl" aria-hidden="true"><svg viewBox="0 0 64 74"><g class="sl-l"><path d="M32 16C30 5 22 0 10 0 11 10 19 17 32 16Z"/><path d="M32 16C33 3 42-4 54-5 54 7 45 15 32 16Z"/></g><rect class="sl-b" x="4" y="15" width="56" height="56" rx="15"/><g class="sl-e"><rect x="15" y="26" width="14" height="22" rx="7"/><rect x="35" y="26" width="14" height="22" rx="7"/></g><g class="sl-p"><rect x="19" y="32" width="7" height="12" rx="3.500"/><rect x="39" y="32" width="7" height="12" rx="3.500"/></g></svg><b class="sl-s">${top ? `<i>${top}</i>` : '-'}${t}<small>%</small></b></span>`;
 const saleTag = p => { const r = refOf(p); return r ? seal(r.pct, L('Rẻ hơn', 'Cheaper')) : seal(cutPct(p.price)); };

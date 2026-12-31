@@ -17,15 +17,19 @@ const KEYS = [['chau-cay-robot', L('Chậu cây robot', 'Robot planter')], ['den
 const lights = (w, n, dip, id) => { const seg = w / n; let d = `M0 8`, b = ''; for (let i = 0; i < n; i++) { const x = i * seg; d += `Q${x + seg / 2} ${8 + dip * 2} ${x + seg} 8`; for (const t of [.2, .5, .8]) { const y = 8 + dip * 4 * t * (1 - t), X = x + seg * t; b += `<g style="--i:${(i * 3 + t * 3).toFixed(1)}"><path d="M${X.toFixed(1)} ${y.toFixed(1)}v5"/><circle class="ha1" cx="${X.toFixed(1)}" cy="${(y + 11).toFixed(1)}" r="13"/><circle cx="${X.toFixed(1)}" cy="${(y + 11).toFixed(1)}" r="4.600"/></g>`; } } return `<svg class="wire ${id}" viewBox="0 0 ${w} ${dip + 40}" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path class="wr" d="${d}"/>${b}</svg>`; };
 const PETALS = `<div class="pt" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="left:${(i * 37 + 5) % 100}%;--d:${9 + i % 5 * 1.7}s;--w:${-i * 1.3}s;--s:${.7 + i % 4 * .22}"></i>`).join('')}</div>`;
 
+/* Ảnh bìa: GiGi tự giới thiệu, hai nút lớn, rồi các danh mục chính */
+const catPic = { 'di-duong': ['bom-lop-mini', 0], 'den-led': ['den-tulip', 0], 'gia-dung': ['may-khuech-tan-hanh-tinh', 0], 'goc-ban': ['dong-ho-lat-so', 0], 'thu-cung': ['may-loc-nuoc-inox', 0] };
+const catBtns = () => `<nav class="bh-k" id="danh-muc" aria-label="${L('Danh mục chính', 'Main categories')}">${Object.entries(CATS).map(([k, c], i) => { const l = PRODUCTS.filter(p => p.cat === k), p = byId(catPic[k]?.[0]) || l[0]; return l.length ? `<a href="${link('tim', { cat: k })}" style="--i:${i}"><img src="${p.imgs[0]}" width="800" height="800" alt=""><span><b>${tr(c.name)}</b><small>${l.length} ${L('món', l.length > 1 ? 'items' : 'item')}</small></span></a>` : ''; }).join('')}</nav>`;
 const heroSec = () => {
-  const tet = tetOn(), t = tet ? L(['Tết này', 'nhà mình', 'sáng đèn.'], ['Light up', 'the house', 'for Tết.']) : L(['Cây khát,', 'chậu', 'nhăn mặt.'], ['Thirsty plant,', 'grumpy', 'pot.']); let n = 0;
-  return `<section class="bh ${tet ? 'tt' : ''}">${tet ? `${lights(1440, 8, 30, 'top')}<div class="dao">${canhDao()}</div>${PETALS}` : ''}<div class="wrap"><h1 aria-label="${t.join(' ')}">${t.map(x => { const h = `<span class="hx" aria-hidden="true">${letters(x, n)} </span>`; n += x.length; return h; }).join('')}</h1>
-  <div class="bh-c">${tet ? `<p>${L('Năm món đèn treo sân, treo cành, để bàn. Gigi giữ sẵn một bao lì xì cho bạn.', 'Five lights for the yard, the branches and the table. Gigi has a red envelope for you.')}</p><div class="acts"><button class="btn go" data-act="jump" data-to="den-tet" data-k="hero1">${L('Xem đèn Tết', 'See the lights')}</button><button class="btn line go" data-act="lixi" data-k="hero2">${L('Bóc lì xì', 'Open the envelope')}</button></div>` : `<p>${L('Chậu cây robot đọc độ ẩm đất rồi hiện thành nét mặt. Nhìn là biết lúc nào cần tưới.', 'A planter that reads the soil and shows it on its face. One look and you know when to water.')}</p><div class="acts"><button class="btn go" data-act="water" data-k="water">${L('Tưới thử', 'Water it')}</button><a class="btn line go" href="${purl(byId('chau-cay-robot'))}">${L('Xem chậu robot', 'Meet the robots')}</a></div>`}</div>
-  ${tet ? `<div class="bh-g">${gigi({ mood: 'happy', act: 'lixi', hold: 1, label: L('Gigi cầm bao lì xì, chạm để bóc', 'Gigi is holding a red envelope, tap to open it') })}</div>` : `<div class="bh-b">${bot('xanh')}${bot('tim', 'sleep')}${bot('hong', 'thirst')}</div>`}</div></section>`;
+  const tet = tetOn(), t = L(['Con chào cô chú,', 'con là GiGi'], ['Hi there,', 'I am GiGi']); let n = 0;
+  return `<section class="bh gg ${tet ? 'tt' : ''}">${tet ? `${lights(1440, 8, 30, 'top')}<div class="dao">${canhDao()}</div>${PETALS}` : ''}<div class="wrap"><h1 aria-label="${t.join(' ')}">${t.map(x => { const h = `<span class="hx" aria-hidden="true">${letters(x, n)} </span>`; n += x.length; return h; }).join('')}</h1>
+  <div class="bh-c"><p>${L('Con là bé robot táo đỏ của nhà GG Shang. <b>Nhiệm vụ của con</b> là tìm đồ hay cho nhà mình, kể thật từng món, rồi đi cùng cô chú tới lúc nhận hàng.', 'I am the little red apple robot at GG Shang. <b>My job</b> is to find good things for your home, tell you honestly about each one, and stay with you until your parcel arrives.')}</p><div class="acts"><a class="btn go" href="#/tim" data-k="hero1">${L('Tất cả sản phẩm', 'All products')}</a><button class="btn line go" data-act="menu" data-k="hero2">${L('Danh mục chính', 'Main categories')}</button><button class="btn line go" data-act="chat" data-k="hero3">${L('Hỏi GiGi', 'Ask GiGi')}</button></div></div>
+  <div class="bh-g"><p class="bh-q">${tet ? L('Chạm con để bóc lì xì', 'Tap me for a red envelope') : L('Chạm con để hỏi nha', 'Tap me and ask away')}</p>${gigi({ mood: 'happy', act: tet ? 'lixi' : 'chat', hold: tet ? 1 : 0, label: tet ? L('GiGi cầm bao lì xì, chạm để bóc', 'GiGi is holding a red envelope, tap to open it') : L('GiGi, chạm để trò chuyện', 'GiGi, tap to chat') })}</div>
+  ${catBtns()}</div></section>`;
 };
 
 /* Hai món chủ lực đứng cạnh nhau trong một màn hình */
-const duoSec = () => { const p = byId('chau-cay-robot'); return `<section class="wrap duo" data-say="${L('Bạn mình đó, tưới thử đi.', 'My friends here. Give them some water.')}" data-mo="happy"><div class="rs"><div class="rs-t"><h2>${L('Cây khát, chậu nhăn mặt.', 'Thirsty plant, grumpy pot.')}</h2><p>${L('Cảm biến đọc độ ẩm đất, màn hình hiện thành nét mặt. Chọn một em rồi tưới thử.', 'It reads the soil and shows it on its face. Pick one, then water it.')} ${L('Cây không đi kèm.', 'Plant not included.')}</p>${salePrice(p.price)}${codeRow(p, 'cr')}<div class="acts"><button class="btn go white" data-act="botadd" data-k="botadd">${L('Thêm vào giỏ', 'Add to cart')}</button><button class="btn line go" data-act="water" data-k="water">${L('Tưới thử', 'Water it')}</button><a class="lk2" href="${purl(p)}">${L('Xem chi tiết', 'See details')}</a></div></div>
+const duoSec = () => { const p = byId('chau-cay-robot'); return `<section class="wrap duo" data-say="${L('Mấy bạn của con đó, cô chú tưới thử đi.', 'My friends here. Give them some water.')}" data-mo="happy"><div class="rs"><div class="rs-t"><h2>${L('Cây khát, chậu nhăn mặt.', 'Thirsty plant, grumpy pot.')}</h2><p>${L('Cảm biến đọc độ ẩm đất, màn hình hiện thành nét mặt. Chọn một em rồi tưới thử.', 'It reads the soil and shows it on its face. Pick one, then water it.')} ${L('Cây không đi kèm.', 'Plant not included.')}</p>${salePrice(p.price)}${codeRow(p, 'cr')}<div class="acts"><button class="btn go white" data-act="botadd" data-k="botadd">${L('Thêm vào giỏ', 'Add to cart')}</button><button class="btn line go" data-act="water" data-k="water">${L('Tưới thử', 'Water it')}</button><a class="lk2" href="${purl(p)}">${L('Xem chi tiết', 'See details')}</a></div></div>
   <div class="rs-b" role="group" aria-label="${L('Chọn màu', 'Choose a colour')}">${Object.keys(BOTS).map(k => bot(k, 'thirst', 'pickbot', L('Chọn màu ', 'Choose ') + tr(BOTS[k][0]))).join('')}</div></div>${lampSec()}</section>`; };
 
 /* Đèn cát chảy: cát là mô phỏng từng hạt, lật là rơi thật */
@@ -131,7 +135,8 @@ function titles(root, now) {
 function intro() {
   const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
   let seen = 0; try { seen = sessionStorage.getItem('gigishang.mo'); sessionStorage.setItem('gigishang.mo', '1'); } catch { /* chế độ riêng tư */ }
-  if ((seen && !reload) || still.matches || route().name || scrollY > 10) return;
+  if ((seen && !reload) || route().name || scrollY > 10) return;
+  const g = AU ? null : gate(); if (still.matches) { g?.classList.add('open'); return; }
   const o = document.createElement('div'), root = document.documentElement; o.id = 'intro'; o.setAttribute('aria-hidden', 'true');
   const eye = x => `<g class="ey"><rect class="wh" x="${x - 9}" y="17" width="18" height="30" rx="9"/><g class="pu"><rect x="${x - 4}" y="23" width="8" height="14" rx="4"/></g></g>`;
   o.innerHTML = `<svg class="in-s" viewBox="0 0 198 64"><g class="in-w">${[...'SHANG'].map((c, n) => `<g transform="translate(${84 + n * 24} 18)"><g class="ch"><path d="${GLYPH[c]}"/></g></g>`).join('')}<g class="in-f"><g class="lf"><path d="M32 4C30-9 21-17 8-17 9-5 18 3 32 4Z"/></g><g class="lf"><path d="M32 4C33-13 43-22 57-23 57-9 47 2 32 4Z"/></g><rect class="ti" width="64" height="64" rx="16"/><g class="g"><path d="M29 18.7H12.7V45.3H26.3V32H19.5"/></g><g class="g"><path d="M54 18.7H37.7V45.3H51.3V32H44.5"/></g>${eye(21)}${eye(43)}</g></g></svg>`;
@@ -156,20 +161,42 @@ function intro() {
   const T = setTimeout(leave, 3400), SKIP = ['pointerdown', 'keydown', 'wheel', 'touchstart'], skip = () => leave(true);
   // 5. Mặt robot thu nhỏ mờ dần, nền tối tan vào ảnh bìa cùng màu, thanh đầu trang và tiêu đề hiện lên
   function leave(fast) {
-    if (over) return; over = true; clearTimeout(T); SKIP.forEach(k => removeEventListener(k, skip, true));
-    const hero = $('.bh-g .gigi'), svg = o.querySelector('.in-s');
-    if (hero && fast !== true) { // quả táo bay về đúng chỗ linh vật ở ảnh bìa
+    if (over) return; over = true; clearTimeout(T); g?.classList.add('open'); SKIP.forEach(k => removeEventListener(k, skip, true));
+    const hero = g ? g.querySelector('.gigi') : $('.bh-g .gigi'), svg = o.querySelector('.in-s');
+    if (hero && fast !== true) { if (g) hero.style.opacity = 0; // quả táo bay về đúng chỗ linh vật ở ảnh bìa
       root.classList.add('land'); const a = o.querySelector('.ti').getBoundingClientRect(), b = hero.querySelector('.g-b').getBoundingClientRect(), s = svg.getBoundingClientRect();
       if (b.bottom > 80 && b.top < innerHeight * .9 && b.width) {
         svg.style.transformOrigin = `${a.left + a.width / 2 - s.left}px ${a.top + a.height / 2 - s.top}px`; root.classList.remove('intro'); an($('.bar'), [{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], 500, 0, out, 'none');
         an(o, [{ backgroundColor: '#0d0d0e' }, { backgroundColor: 'rgba(13,13,14,0)' }], 480, 0, 'linear');
-        an(svg, [{ transform: 'none' }, { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${b.width / a.width})` }], 720, 0, 'cubic-bezier(.6,0,.2,1)').onfinish = () => { root.classList.add('landed'); root.classList.remove('land'); o.remove(); setMood(hero, 'happy'); };
+        an(svg, [{ transform: 'none' }, { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${b.width / a.width})` }], 720, 0, 'cubic-bezier(.6,0,.2,1)').onfinish = () => { root.classList.add('landed'); root.classList.remove('land'); o.remove(); hero.style.opacity = ''; setMood(hero, 'happy'); };
         return;
       }
-      root.classList.remove('land');
+      root.classList.remove('land'); hero.style.opacity = '';
     }
     const ms = fast === true ? 120 : 260; an(o.querySelector('.in-w'), [{ transform: 'none', opacity: 1 }, { transform: 'scale(.5)', opacity: 0 }], ms, 0, 'cubic-bezier(.5,0,.8,.5)');
     setTimeout(() => { root.classList.remove('intro'); an($('.bar'), [{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], 500, 0, out, 'none'); an(o, [{ opacity: 1 }, { opacity: 0 }], fast === true ? 140 : 260, 0, 'linear').onfinish = () => o.remove(); }, ms);
   }
   SKIP.forEach(k => addEventListener(k, skip, { capture: true, passive: true }));
 }
+
+/* Hai lối vào: nhập hàng Trung Quốc và shop. Chỉ có ở Việt Nam, vì bên Úc không có dịch vụ nhập hàng */
+function gate() {
+  const g = document.createElement('div'), rest = ['#header', '#main', '#footer', '#ride', '#chat-b', '.skip'].map($).filter(Boolean); g.id = 'gate';
+  g.setAttribute('role', 'dialog'); g.tabIndex = -1; g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-labelledby', 'gt-q');
+  g.innerHTML = `<button class="gt gt-i" data-act="gate" data-v="nhap"><span class="gt-road" aria-hidden="true"><i></i><b>${TRUCK}</b></span><span class="gt-t"><strong>${L('Nhập hàng Trung Quốc', 'Import from China')}</strong><span>${L('Cô chú gửi link 1688, Taobao. Shop mua hộ, kiểm hàng, làm hải quan rồi chở về tận nơi.', 'Send a 1688 or Taobao link. We buy, check, clear customs and deliver.')}</span><em>${L('Đi nhập hàng', 'Start importing')}${icon('right')}</em></span></button>
+  <button class="gt gt-s" data-act="gate" data-v="shop"><span class="gt-p" aria-hidden="true">${['den-cat-chay', 'chau-cay-robot', 'den-tulip'].map(byId).filter(Boolean).map((p, i) => `<img src="${p.imgs[0]}" width="800" height="800" alt="" style="--i:${i}">`).join('')}</span><span class="gt-t"><strong>${L('Vào shop GG\u00a0Shang', 'Shop at GG\u00a0Shang')}</strong><span>${L(`${PRODUCTS.length} món đồ hay cho nhà mình, giá có sẵn, giao ${CONFIG.days} ngày.`, `${PRODUCTS.length} things for your home, priced and delivered in ${CONFIG.days} days.`)}</span><em>${L('Vào shop', 'Enter the shop')}${icon('right')}</em></span></button>
+  <div class="gt-g"><p id="gt-q">${L('Con là GiGi. Cô chú muốn đi lối nào ạ?', 'I am GiGi. Which way would you like to go?')}</p>${gigiPic('look')}</div>`;
+  document.body.append(g); document.documentElement.classList.add('gated'); rest.forEach(e => { e.inert = true; }); motion();
+  const face = g.querySelector('.gigi'), at = e => { const b = e.target.closest?.('.gt'); g.dataset.at = b ? b.dataset.v : ''; };
+  g.addEventListener('pointerover', at); g.addEventListener('focusin', at);
+  g.close = v => {
+    if (g.dataset.go) return; g.dataset.go = v; face.dataset.mood = 'happy'; if (v === 'nhap') location.hash = '#/nhap-hang';
+    rest.forEach(e => { e.inert = e.id === 'ride' ? !e.classList.contains('up') : false; }); document.documentElement.classList.remove('gated');
+    setTimeout(() => { g.remove(); motion(); $('#main').focus({ preventScroll: true }); }, still.matches ? 0 : 620);
+  };
+  addEventListener('hashchange', () => g.close(route().name === 'nhap-hang' ? 'nhap' : 'shop'), { once: true }); // bấm Quay lại hay mở link khác thì màn này tự nhường chỗ
+  g.addEventListener('keydown', e => { if ($('#intro')) return; const l = [...g.querySelectorAll('.gt')], i = l.indexOf(document.activeElement); if (e.key === 'Escape') g.close('shop'); else if (e.key === 'Tab' || /^Arrow/.test(e.key)) { e.preventDefault(); (l[(i + 1) % 2]).focus(); } });
+  setTimeout(() => { if (g.isConnected && !g.contains(document.activeElement)) g.focus({ preventScroll: true }); }, 60);
+  return g;
+}
+BOTACT.gate = b => $('#gate')?.close(b.dataset.v);

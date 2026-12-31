@@ -1,4 +1,4 @@
-/* Khuyến mãi có chuyển động và linh vật Gigi chạy theo tay cuộn.
+/* Khuyến mãi có chuyển động và linh vật GiGi chạy theo tay cuộn.
    Mọi con số ở đây đều tính từ mã giảm giá và phí giao trong config.js, không ghi tay. */
 /* Dòng khuyến mãi trên cùng, lần lượt từng tin */
 let newsAt = 0;
@@ -28,12 +28,12 @@ const midOf = e => { const r = e.getBoundingClientRect(); return [r.left + r.wid
 function takeCode(b) {
   const [x, y] = midOf(b), dlg = $('#dlg'); S.coupon = CODE; save(); if (dlg.open) dlg.close();
   render(); burst(x, y); const li = document.createElement('div'); li.innerHTML = seal(10); fly({ node: li, r: { left: x - 26, top: y - 26, width: 52, height: 52 } }); document.documentElement.classList.add('got'); setTimeout(() => document.documentElement.classList.remove('got'), 900);
-  toast(L(`Đã gài mã ${CODE}. Vào giỏ hàng là tự trừ.`, `${CODE} is on. It comes off in your cart.`)); say(L('Lì xì của bạn đó!', 'A little something for you!'), 'happy');
+  toast(L(`Đã gài mã ${CODE}. Vào giỏ hàng là tự trừ.`, `${CODE} is on. It comes off in your cart.`)); say(L('Con lì xì cô chú nè!', 'A little something for you!'), 'happy');
 }
 /* Bóc lì xì: bao rung, nắp mở, thiệp trồi lên */
 function openLixi() {
-  openDlg(`<div class="lx"><h2>${L('Gigi lì xì bạn', 'A red envelope from Gigi')}</h2><div class="lx-e" aria-hidden="true"><div class="lx-c"><b>-10%</b><span>${CODE}</span></div><i class="lx-f"></i><i class="lx-b">${logoMark('transparent')}</i>${gigiPic('happy', 'lx-g')}</div>
-  <p>${codeText()}.</p>${hasCode() ? `<p class="ok">${L('Mã đã được gài sẵn cho giỏ hàng của bạn.', 'The code is already on your cart.')}</p><button class="btn" data-act="close">${L('Mua sắm tiếp', 'Keep shopping')}</button>` : `<button class="btn" data-act="takecode">${L('Dùng mã này', 'Use this code')}</button>`}</div>`, 'lx-d');
+  openDlg(`<div class="lx"><h2>${L('Con lì xì cô chú', 'A red envelope from GiGi')}</h2><div class="lx-e" aria-hidden="true"><div class="lx-c"><b>-10%</b><span>${CODE}</span></div><i class="lx-f"></i><i class="lx-b">${logoMark('transparent')}</i>${gigiPic('happy', 'lx-g')}</div>
+  <p>${codeText()}.</p>${hasCode() ? `<p class="ok">${L('Con gài sẵn mã vào giỏ hàng của cô chú rồi.', 'The code is already on your cart.')}</p><button class="btn" data-act="close">${L('Mua sắm tiếp', 'Keep shopping')}</button>` : `<button class="btn" data-act="takecode">${L('Dùng mã này', 'Use this code')}</button>`}</div>`, 'lx-d');
   setTimeout(() => { const e = $('.lx-e'); if (e) burst(...midOf(e), 34, 230); }, 900);
 }
 
@@ -46,13 +46,13 @@ function counts(root) {
   });
 }
 
-/* Linh vật Gigi: chạy trên vạch đỏ ở đáy màn hình, đi được bao nhiêu trang thì vạch dài bấy nhiêu */
-const RIDE_KEY = 'gigishang.linhvat2'; // cho nghỉ chỉ tính trong lần ghé này, lần sau Gigi lại ra
+/* Linh vật GiGi: chạy trên vạch đỏ ở đáy màn hình, đi được bao nhiêu trang thì vạch dài bấy nhiêu */
+const RIDE_KEY = 'gigishang.linhvat2'; // cho nghỉ chỉ tính trong lần ghé này, lần sau GiGi lại ra
 let rideOffX = 0, rideTo = 0; // bước né sang bên khi đứng đúng chỗ có nút
-const rideLo = () => innerWidth > 860 ? Math.max(0, Math.round(document.querySelector('.filters')?.getBoundingClientRect().right || 0)) : 0; // trang danh sách: Gigi đi bên phải cột lọc, không đè ô lọc
+const rideLo = () => innerWidth > 860 ? Math.max(0, Math.round(document.querySelector('.filters')?.getBoundingClientRect().right || 0)) : 0; // trang danh sách: GiGi đi bên phải cột lọc, không đè ô lọc
+const rideHi = () => { const b = document.querySelector('#chat-b'); return b && b.offsetWidth ? b.getBoundingClientRect().left - 6 : innerWidth; }; // chừa chỗ cho nút Hỏi GiGi
 let ride = null, rideAt = 0, rideV = 0, rideRaf = 0, rideIdle = 0, sayT = 0, rideOff = false; const told = new Set();
 try { rideOff = sessionStorage.getItem(RIDE_KEY) === '0'; } catch { /* chế độ riêng tư */ }
-const CHAT = () => L(['Chạm nữa đi, nhột quá.', 'Mình có pin mặt trời, đùa đó.', 'Trên đầu mình là ăng-ten, không phải cuống táo.', 'Cần gì cứ hỏi, mình chỉ biết cười thôi.'], ['Hey, that tickles.', 'I run on sunlight. Just kidding.', 'That is an antenna, not an apple stem.', 'Ask me anything. I mostly smile.']);
 function say(t, mood = 'look', ms = 3400) {
   if (!ride || ride.hidden || !ride.classList.contains('up')) return;
   const q = ride.querySelector('.rd-q'); q.firstChild.textContent = t; ride.classList.add('talk'); setMood(ride.querySelector('.bot'), mood);
@@ -60,7 +60,7 @@ function say(t, mood = 'look', ms = 3400) {
 }
 const rideMax = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
 function rideDraw() {
-  const w = innerWidth, lo = rideLo(), x = Math.max(lo, Math.min(w - ride.offsetWidth, lo + rideAt * (w - ride.offsetWidth - lo) + rideOffX)), b = ride.querySelector('.rd-m');
+  const w = innerWidth, hi = rideHi(), lo = rideLo(), x = Math.max(lo, Math.min(hi - ride.offsetWidth, lo + rideAt * (hi - ride.offsetWidth - lo) + rideOffX)), b = ride.querySelector('.rd-m');
   ride.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; ride.classList.toggle('flip', rideAt > .5);
   ride.previousElementSibling.style.transform = `scaleX(${((x + ride.offsetWidth / 2) / w).toFixed(4)})`;
   b.style.setProperty('--roll', (x * 7.5).toFixed(0) + 'deg'); b.style.setProperty('--lean', Math.max(-13, Math.min(13, rideV * 900)).toFixed(1) + 'deg');
@@ -81,26 +81,26 @@ function rideCheck() {
   rideRaf ||= requestAnimationFrame(rideStep); if (!up) return;
   for (const e of document.querySelectorAll('[data-say]')) { const r = e.getBoundingClientRect(), k = route().name + e.dataset.say; if (r.top < innerHeight * .55 && r.bottom > innerHeight * .45 && !told.has(k)) { told.add(k); say(e.dataset.say, e.dataset.mo || 'look'); break; } }
 }
-/* Dừng tay mà Gigi đang che nút hay chữ bấm được thì nó đi sang chỗ trống gần nhất. Hết chỗ trống mới thụp xuống một chút */
+/* Dừng tay mà GiGi đang che nút hay chữ bấm được thì nó đi sang chỗ trống gần nhất. Hết chỗ trống mới thụp xuống một chút */
 let rideDuck = 0;
 function rideHide() {
   if (ride.hidden || !ride.classList.contains('up')) return; if (ride.classList.contains('talk')) { rideDuck = setTimeout(rideHide, 900); return; }
-  const W = ride.offsetWidth, H = ride.offsetHeight || W, top = Math.min(innerHeight, ride.getBoundingClientRect().bottom) - H, lo = rideLo(), base = lo + rideAt * (innerWidth - W - lo);
+  const W = ride.offsetWidth, H = ride.offsetHeight || W, top = Math.min(innerHeight, ride.getBoundingClientRect().bottom) - H, lo = rideLo(), hi = rideHi(), base = lo + rideAt * (hi - W - lo);
   const busy = x => [[.2, .3], [.5, .3], [.8, .3], [.5, .55], [.15, .75], [.85, .75]].some(([a, b]) => document.elementsFromPoint(x + W * a, Math.min(innerHeight - 2, top + H * b)).some(e => !ride.contains(e) && e.closest('a,button,input,select,summary,label')));
   let go = busy(base) ? null : 0;
-  for (let d = 24; go === null && d < innerWidth; d += 24) for (const x of [base + d, base - d]) if (go === null && x >= lo && x <= innerWidth - W && !busy(x)) go = x - base;
+  for (let d = 24; go === null && d < innerWidth; d += 24) for (const x of [base + d, base - d]) if (go === null && x >= lo && x <= hi - W && !busy(x)) go = x - base;
   ride.classList.toggle('duck', go === null); rideTo = go || 0; rideRaf ||= requestAnimationFrame(rideStep);
 }
 document.addEventListener('toggle', e => { const g = e.target.closest?.('.ask')?.querySelector('.ask-g'); if (g) g.dataset.mood = document.querySelector('.ask details[open]') ? 'happy' : 'look'; }, true);
 function rideInit() {
   const line = document.createElement('i'); line.id = 'rdl'; line.setAttribute('aria-hidden', 'true');
-  ride = document.createElement('div'); ride.id = 'ride'; ride.innerHTML = `<p class="rd-q" role="status"><span></span></p><button class="rd-x" data-act="rideoff" aria-label="${L('Cho linh vật nghỉ', 'Hide the robot')}">${icon('close')}</button><div class="rd-m">${gigi({ act: 'ridepoke', label: L('Linh vật Gigi, chạm để trò chuyện', 'Gigi the robot, tap to chat') })}</div>`;
+  ride = document.createElement('div'); ride.id = 'ride'; ride.innerHTML = `<p class="rd-q" role="status"><span></span></p><button class="rd-x" data-act="rideoff" aria-label="${L('Cho GiGi nghỉ', 'Hide the robot')}">${icon('close')}</button><div class="rd-m">${gigi({ act: 'ridepoke', label: L('GiGi, chạm để trò chuyện', 'GiGi the robot, tap to chat') })}</div>`;
   document.body.append(line, ride); rideCheck();
 }
 addEventListener('scroll', rideCheck, { passive: true }); addEventListener('resize', rideCheck);
 const rideToggle = on => { rideOff = !on; try { sessionStorage.setItem(RIDE_KEY, on ? '1' : '0'); } catch { /* chế độ riêng tư */ } rideCheck(); footer(); };
 
 Object.assign(BOTACT, {
-  takecode: takeCode, lixi: openLixi, rideoff: () => { rideToggle(false); toast(L('Gigi đi nghỉ rồi. Muốn gọi lại thì bấm ở cuối trang.', 'Gigi is taking a break. Call it back at the bottom of the page.')); }, rideon: () => { rideToggle(true); say(L('Mình quay lại rồi đây.', 'I am back.'), 'happy'); },
-  ridepoke: () => { const l = CHAT(); say(l[Math.random() * l.length | 0], ['happy', 'wink'][Math.random() * 2 | 0]); }
+  takecode: takeCode, lixi: openLixi, rideoff: () => { rideToggle(false); toast(L('GiGi đi nghỉ rồi. Muốn gọi lại thì bấm ở cuối trang.', 'GiGi is taking a break. Call it back at the bottom of the page.')); }, rideon: () => { rideToggle(true); say(L('Con quay lại rồi đây ạ.', 'I am back.'), 'happy'); },
+  ridepoke: () => openChat()
 });
