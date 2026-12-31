@@ -20,7 +20,7 @@
 
 /* Gigi ở từng chỗ: mỗi màn hình chỉ thêm một con nhỏ, chạy một lần rồi đứng yên chớp mắt */
 .em-g{width:128px;margin:0 auto 18px}
-.sbar{position:relative}.sbar p{padding-right:0}.sbar:has(.sb-w)>i{margin-top:38px}.sb-w{position:absolute;left:0;right:34px;bottom:4px;height:0;pointer-events:none;transform:translateX(calc(var(--k)*100%))}.sb-g{position:absolute;left:0;bottom:-3px;width:34px}.sb-g .g-sh{display:none}
+.sbar{position:relative;overflow-x:clip}.sbar p{padding-right:0}.sbar:has(.sb-w)>i{margin-top:38px}.sb-w{position:absolute;left:0;right:34px;bottom:4px;height:0;pointer-events:none;transform:translateX(calc(var(--k)*100%))}.sb-g{position:absolute;left:0;bottom:-3px;width:34px}.sb-g .g-sh{display:none}
 .ask-g{width:112px;margin-top:22px}
 .buy{position:relative}.buy>.buy-g{position:absolute;z-index:-2;right:26px;bottom:calc(100% - 30px);width:84px}.buy-g .g-sh,.buy-g .g-f{display:none}
 .pd,.pd .buy{isolation:auto}.buy::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#fff}.buy{background:none!important;isolation:isolate!important}
